@@ -74,15 +74,18 @@ function filterPrice(price, selectedPrice) {
 
     const limit = Number(match[1].replace(/\./g, ''));
 
-    if (selectedPrice === '25000') {
+    if (selectedPrice === '15000') {
+        // Menampilkan kategori harga terjangkau (mulai Rp15.000 - Rp25.000)
         return limit <= 25000;
     }
 
-    if (selectedPrice === '50000') {
+    if (selectedPrice === '25000') {
+        // Menampilkan kategori menengah (Rp25.000 - Rp50.000)
         return limit > 25000 && limit <= 50000;
     }
 
-    if (selectedPrice === '50001') {
+    if (selectedPrice === '50000') {
+        // Menampilkan kategori di atas Rp50.000
         return limit > 50000;
     }
 
