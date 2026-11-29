@@ -6,7 +6,7 @@ const DATASET_CONFIG = {
     },
     dekat200m: {
         url: 'data/clipped_rumahmakan_200m.geojson',
-        label: 'Dekat Kos & Perkantoran (200m)'
+        label: 'Dekat Kos, Kampus & Perkantoran (200m)'
     },
     jam11: {
         url: 'data/data_rumahmakan_diatasjam11.geojson',
@@ -17,6 +17,24 @@ const DATASET_CONFIG = {
         label: 'Harga Terjangkau (< Rp25.000)'
     }
 };
+
+// RUMUS HAVERSINE: MENGHITUNG JARAK (METER) ANTARA 2 TITIK KOORDINAT
+function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+    const R = 6371000; // Radius bumi dalam meter
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+}
+
+function formatJarak(meter) {
+    if (meter < 1000) return `${Math.round(meter)} m`;
+    return `${(meter / 1000).toFixed(2)} km`;
+}
 
 // FUNGSI HELPER FILTER & PARSING
 function filterRegion(feature, region) {
@@ -32,7 +50,6 @@ function filterRegion(feature, region) {
     }
 
     if (region === 'Martapura') {
-        // Mencakup Antasan Senor, Keraton, Tanjung Rema, hingga Sekumpul
         return address.includes('martapura') ||
                (lng >= 114.825 && lat >= -3.436);
     }
@@ -74,20 +91,9 @@ function filterPrice(price, selectedPrice) {
 
     const limit = Number(match[1].replace(/\./g, ''));
 
-    if (selectedPrice === '15000') {
-        // Menampilkan kategori harga terjangkau (mulai Rp15.000 - Rp25.000)
-        return limit <= 25000;
-    }
-
-    if (selectedPrice === '25000') {
-        // Menampilkan kategori menengah (Rp25.000 - Rp50.000)
-        return limit > 25000 && limit <= 50000;
-    }
-
-    if (selectedPrice === '50000') {
-        // Menampilkan kategori di atas Rp50.000
-        return limit > 50000;
-    }
+    if (selectedPrice === '15000') return limit <= 25000;
+    if (selectedPrice === '25000') return limit > 25000 && limit <= 50000;
+    if (selectedPrice === '50000') return limit > 50000;
 
     return true;
 }
@@ -114,7 +120,12 @@ if (mapElement) {
     let allFeatures = [];
     let resultLayer;
 
-    // Layer Tambahan Referensi Kos/Kantor & Buffer 200m
+    // Variabel State Lokasi Pengguna & Radius
+    let userLocation = null; // { lat, lng }
+    let userMarker = null;
+    let userRadiusCircle = null;
+
+    // Layer Tambahan Referensi Kos/Kampus/Kantor & Buffer 200m dari QGIS
     const layerKosKantor = L.layerGroup();
     const layerBuffer = L.layerGroup();
 
@@ -128,7 +139,7 @@ if (mapElement) {
                 }),
                 onEachFeature: (f, l) => {
                     const p = f.properties || {};
-                    l.bindPopup(`<b>${p.name || p.tempat || 'Kos / Perkantoran'}</b><br>${p.alamat || ''}`);
+                    l.bindPopup(`<b>${p.name || p.tempat || 'Kos / Kampus / Perkantoran'}</b><br>${p.alamat || ''}`);
                 }
             }).addTo(layerKosKantor);
         });
@@ -146,8 +157,8 @@ if (mapElement) {
     L.control.layers(
         { "OpenStreetMap": osm },
         {
-            "Titik Kos & Perkantoran": layerKosKantor,
-            "Radius Buffer 200m": layerBuffer
+            "Titik Kos, Kampus & Kantor": layerKosKantor,
+            "Radius Buffer 200m (QGIS)": layerBuffer
         }
     ).addTo(map);
 
@@ -162,6 +173,13 @@ if (mapElement) {
     const emptyResult = document.querySelector('.empty-result');
     const legendLabel = document.getElementById('legendLabel');
 
+    // Elemen Filter GPS & Radius
+    const btnLocateMe = document.getElementById('btnLocateMe');
+    const btnClearLocation = document.getElementById('btnClearLocation');
+    const radiusSliderContainer = document.getElementById('radiusSliderContainer');
+    const radiusSlider = document.getElementById('radiusSlider');
+    const radiusValue = document.getElementById('radiusValue');
+
     const dropdown = document.createElement('details');
     dropdown.className = 'result-dropdown';
     const dropdownTitle = document.createElement('summary');
@@ -171,10 +189,108 @@ if (mapElement) {
     dropdown.appendChild(dropdownTitle);
     dropdown.appendChild(resultList);
 
+    // Fungsi Mengatur Titik Lokasi & Lingkaran Radius Pengguna
+    function setUserPosition(lat, lng, labelPopup = 'Lokasi Anda Saat Ini') {
+        userLocation = { lat, lng };
+        const radiusMeter = radiusSlider ? Number(radiusSlider.value) : 1000;
+
+        if (userMarker) map.removeLayer(userMarker);
+        if (userRadiusCircle) map.removeLayer(userRadiusCircle);
+
+        const userIcon = L.divIcon({
+            className: 'user-pin-icon',
+            html: `<div style="width:16px;height:16px;background:#ef4444;border:3px solid #fff;border-radius:50%;box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>`,
+            iconSize: [16, 16],
+            iconAnchor: [8, 8]
+        });
+
+        userMarker = L.marker([lat, lng], { icon: userIcon })
+            .addTo(map)
+            .bindPopup(`<b>📍 ${labelPopup}</b><br>Radius pencarian: ${formatJarak(radiusMeter)}`)
+            .openPopup();
+
+        userRadiusCircle = L.circle([lat, lng], {
+            radius: radiusMeter,
+            color: '#2563eb',
+            weight: 2,
+            fillColor: '#3b82f6',
+            fillOpacity: 0.12
+        }).addTo(map);
+
+        if (radiusSliderContainer) radiusSliderContainer.style.display = 'block';
+        if (btnClearLocation) btnClearLocation.style.display = 'inline-block';
+        if (radiusValue) radiusValue.textContent = formatJarak(radiusMeter);
+
+        map.fitBounds(userRadiusCircle.getBounds(), { padding: [20, 20] });
+        updateResults();
+    }
+
+    function clearUserPosition() {
+        userLocation = null;
+        if (userMarker) map.removeLayer(userMarker);
+        if (userRadiusCircle) map.removeLayer(userRadiusCircle);
+        userMarker = null;
+        userRadiusCircle = null;
+
+        if (radiusSliderContainer) radiusSliderContainer.style.display = 'none';
+        if (btnClearLocation) btnClearLocation.style.display = 'none';
+        if (radiusValue) radiusValue.textContent = 'Semua jarak';
+
+        updateResults();
+    }
+
+    if (btnLocateMe) {
+        btnLocateMe.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                alert('Browser tidak mendukung fitur lokasi GPS. Silakan klik langsung di peta.');
+                return;
+            }
+            btnLocateMe.textContent = '⏳ Mencari Lokasi...';
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    btnLocateMe.textContent = '📍 Posisi Saya';
+                    setUserPosition(pos.coords.latitude, pos.coords.longitude, 'Lokasi Anda');
+                },
+                () => {
+                    btnLocateMe.textContent = '📍 Posisi Saya';
+                    alert('Izin tidak tersedia. Klik titik mana saja di peta untuk mengatur titik awal.');
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        });
+    }
+
+    // Event Klik Langsung di Peta (Bisa dipakai simulasi posisi kampus/kos saat demo!)
+    map.on('click', (e) => {
+        setUserPosition(e.latlng.lat, e.latlng.lng, 'Titik Lokasi Pilihan');
+    });
+
+    // Event Geser Slider Radius Jarak
+    if (radiusSlider) {
+        radiusSlider.addEventListener('input', () => {
+            if (!userLocation) return;
+            const radiusMeter = Number(radiusSlider.value);
+            if (radiusValue) radiusValue.textContent = formatJarak(radiusMeter);
+            if (userRadiusCircle) {
+                userRadiusCircle.setRadius(radiusMeter);
+            }
+            updateResults();
+        });
+    }
+
+    if (btnClearLocation) {
+        btnClearLocation.addEventListener('click', clearUserPosition);
+    }
+
     function createPopup(feature, layer) {
         const info = feature.properties || {};
+        const jarakInfo = info._jarakMeter !== undefined
+            ? `<span style="display:inline-block;margin-bottom:6px;padding:2px 6px;background:#dbeafe;color:#1e40af;border-radius:4px;font-size:11px;font-weight:600;">📏 ${formatJarak(info._jarakMeter)} dari lokasi Anda</span><br>`
+            : '';
+
         layer.bindPopup(`
             <b>${info.tempat || '-'}</b><br>
+            ${jarakInfo}
             ${info.alamat || '-'}<br><br>
             <b>Jam Operasional:</b> ${info.jam_buka || '-'}<br>
             <b>Kisaran Harga:</b> ${info.harga_makanan || '-'}<br><br>
@@ -188,9 +304,12 @@ if (mapElement) {
             .map(b => b.textContent.trim());
         const operational = operationalFilter.value;
         const price = priceFilter.value;
+        const maxRadius = (userLocation && radiusSlider) ? Number(radiusSlider.value) : null;
 
-        const filteredFeatures = allFeatures.filter(feature => {
+        let filteredFeatures = allFeatures.filter(feature => {
             const info = feature.properties || {};
+            const coords = feature.geometry && feature.geometry.coordinates;
+
             const matchSearch =
                 (info.tempat || '').toLowerCase().includes(keyword) ||
                 (info.alamat || '').toLowerCase().includes(keyword);
@@ -207,12 +326,27 @@ if (mapElement) {
             }
 
             const matchPrice = filterPrice(info.harga_makanan, price);
-            return matchSearch && matchArea && matchOperational && matchPrice;
+
+            // Filter Jarak Radius jika lokasi aktif
+            let matchRadius = true;
+            if (maxRadius !== null && coords) {
+                const jarak = hitungJarakMeter(userLocation.lat, userLocation.lng, coords[1], coords[0]);
+                info._jarakMeter = jarak;
+                matchRadius = jarak <= maxRadius;
+            } else {
+                delete info._jarakMeter;
+            }
+
+            return matchSearch && matchArea && matchOperational && matchPrice && matchRadius;
         });
+
+        // Jika lokasi pengguna aktif, urutkan dari jarak paling dekat!
+        if (userLocation) {
+            filteredFeatures.sort((a, b) => (a.properties._jarakMeter || 0) - (b.properties._jarakMeter || 0));
+        }
 
         if (resultLayer) map.removeLayer(resultLayer);
 
-        // Pin Marker Biru Standar Leaflet
         resultLayer = L.geoJSON({
             type: 'FeatureCollection',
             features: filteredFeatures
@@ -226,7 +360,10 @@ if (mapElement) {
         filteredFeatures.forEach((feature, index) => {
             const item = document.createElement('button');
             item.className = 'result-item';
-            item.textContent = feature.properties.tempat || 'Tanpa Nama';
+            const labelJarak = feature.properties._jarakMeter !== undefined
+                ? ` (${formatJarak(feature.properties._jarakMeter)})`
+                : '';
+            item.textContent = `${feature.properties.tempat || 'Tanpa Nama'}${labelJarak}`;
             item.addEventListener('click', () => {
                 const layer = resultLayer.getLayers()[index];
                 map.setView(layer.getLatLng(), 16);
@@ -240,7 +377,9 @@ if (mapElement) {
             message.className = 'no-result';
             message.style.padding = '8px';
             message.style.fontSize = '11px';
-            message.textContent = 'Rumah makan tidak ditemukan.';
+            message.textContent = userLocation
+                ? 'Tidak ada rumah makan dalam radius ini. Coba geser slider radius lebih besar.'
+                : 'Rumah makan tidak ditemukan.';
             resultList.appendChild(message);
         }
     }
