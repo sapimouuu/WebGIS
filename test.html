@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta | WebGIS Rumah Makan</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">
+                <img src="logo.png" alt="Logo GeoFood">
+            </div>
+            <div>
+                <h2>GeoFood</h2>
+                <p>WebGIS Rumah Makan</p>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="index.html">Beranda</a>
+            <a href="peta.html" class="active">Peta</a>
+            <a href="daftar.html">Daftar Rumah Makan</a>
+            <a href="tentang.html">Tentang</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- 1. JUDUL -->
+        <div class="map-heading">
+            <div>
+                <h2>Peta Persebaran Rumah Makan</h2>
+                <p>Banjarmasin, Banjarbaru, dan Martapura</p>
+            </div>
+            <span class="map-status">● Peta Aktif</span>
+        </div>
+
+        <!-- 2. SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="eyebrow">JELAJAHI KULINER</span>
+                <h3>Temukan Rumah Makan</h3>
+                <p>Temukan tempat makan berdasarkan analisis spasial QGIS dan jam operasional.</p>
+            </div>
+
+            <!-- FILTER DATASET HASIL ANALISIS SPASIAL -->
+            <div class="filter-group">
+                <label for="datasetSelect">Dataset Analisis Spasial</label>
+                <select id="datasetSelect">
+                    <option value="semua">Semua Rumah Makan</option>
+                    <option value="dekat200m">Dekat Kos & Perkantoran (200m)</option>
+                    <option value="jam11">Buka di Atas Jam 11 Malam</option>
+                    <option value="harga25k">Harga Terjangkau (&lt; Rp25.000)</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="search">Cari Lokasi</label>
+                <input type="text" id="search"
+                    placeholder="Nama rumah makan atau alamat...">
+            </div>
+
+            <div class="filter-group">
+                <label>Wilayah Studi</label>
+                <div class="region-list">
+                    <button class="active">Semua Wilayah</button>
+                    <button>Banjarmasin</button>
+                    <button>Banjarbaru</button>
+                    <button>Martapura</button>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label for="operasional">Jam Operasional</label>
+                <select id="operasional">
+                    <option value="">Semua jam operasional</option>
+                    <option value="23">Buka setelah 23.00</option>
+                    <option value="00">Buka 24 jam</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="harga">Kisaran Harga</label>
+                <select id="harga">
+                    <option value="">Semua kisaran harga</option>
+                    <option value="25000">Di bawah Rp25.000</option>
+                    <option value="50000">Di bawah Rp50.000</option>
+                </select>
+            </div>
+
+            <div class="result-section">
+                <div class="result-header">
+                    <h4>Hasil Pencarian</h4>
+                    <span>0 lokasi</span>
+                </div>
+                <p class="empty-result">
+                    Lokasi rumah makan akan ditampilkan di sini.
+                </p>
+            </div>
+        </aside>
+
+        <!-- 3. PETA -->
+        <main class="map-wrapper" id="peta">
+            <div id="map"></div>
+
+            <div class="map-legend">
+                <h4>Legenda</h4>
+                <p><span class="legend-dot" id="legendDotColor"></span> <span id="legendLabel">Semua Rumah Makan</span></p>
+                <p style="margin-top:6px;"><span class="legend-dot" style="background:#8b5cf6;"></span> Kos &amp; Perkantoran</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
