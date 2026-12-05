@@ -157,7 +157,7 @@ if (mapElement) {
     L.control.layers(
         { "OpenStreetMap": osm },
         {
-            "Titik Kos, Kampus & Kantor": layerKosKantor,
+            "Titik Kos, Kampus, & Kantor": layerKosKantor,
             "Radius Buffer 200m (QGIS)": layerBuffer
         }
     ).addTo(map);
