@@ -153,14 +153,79 @@ if (mapElement) {
             }).addTo(layerBuffer);
         });
 
-    // Kontrol Layer di Pojok Kanan Atas Peta
+    // ========================================
+    // LAYER BATAS WILAYAH
+    // ========================================
+
+    const layerBanjarmasin = L.geoJSON(null, {
+        style: {
+            color: '#2563eb',
+            weight: 2,
+            fillColor: '#2563eb',
+            fillOpacity: 0.10
+        }
+    });
+
+    const layerBanjarbaru = L.geoJSON(null, {
+        style: {
+            color: '#16a34a',
+            weight: 2,
+            fillColor: '#16a34a',
+            fillOpacity: 0.10
+        }
+    });
+
+    const layerMartapura = L.geoJSON(null, {
+        style: {
+            color: '#f59e0b',
+            weight: 2,
+            fillColor: '#f59e0b',
+            fillOpacity: 0.10
+        }
+    });
+
+    // Memuat GeoJSON batas wilayah
+    fetch('data/batas_bjm.geojson')
+        .then(res => {
+            if (!res.ok) throw new Error('File batas Banjarmasin tidak ditemukan');
+            return res.json();
+        })
+        .then(data => layerBanjarmasin.addData(data))
+        .catch(err => console.error(err));
+
+    fetch('data/batas_bjb.geojson')
+        .then(res => {
+            if (!res.ok) throw new Error('File batas Banjarbaru tidak ditemukan');
+            return res.json();
+        })
+        .then(data => layerBanjarbaru.addData(data))
+        .catch(err => console.error(err));
+
+    fetch('data/martapura.geojson')
+        .then(res => {
+            if (!res.ok) throw new Error('File batas Martapura tidak ditemukan');
+            return res.json();
+        })
+        .then(data => layerMartapura.addData(data))
+        .catch(err => console.error(err));
+
+    // ========================================
+    // KONTROL LAYER PETA
+    // ========================================
+
     L.control.layers(
-        { "OpenStreetMap": osm },
         {
+            "OpenStreetMap": osm
+        },
+        {
+            "Batas Kota Banjarmasin": layerBanjarmasin,
+            "Batas Kota Banjarbaru": layerBanjarbaru,
+            "Batas Kecamatan Martapura": layerMartapura,
             "Titik Kos, Kampus, & Kantor": layerKosKantor,
             "Radius Buffer 200m (QGIS)": layerBuffer
         }
     ).addTo(map);
+
 
     // Elemen Sidebar
     const datasetSelect = document.getElementById('datasetSelect');
