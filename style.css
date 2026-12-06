@@ -1061,8 +1061,12 @@ a {
 
 .table-scroll table {
     width: 100%;
-    min-width: 580px;
     border-collapse: collapse;
+    font-family: inherit;
+}
+
+.table-scroll table td {
+    font-family: inherit;
 }
 
 .table-scroll th {

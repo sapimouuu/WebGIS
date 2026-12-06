@@ -505,12 +505,16 @@ if (mapElement) {
     setTimeout(() => map.invalidateSize(), 100);
 }
 
-// =========================================================================
-// 2. LOGIKA HALAMAN DAFTAR RUMAH MAKAN (daftar.html)
-// =========================================================================
+
+/* =====================================================
+   LOGIKA HALAMAN DAFTAR RUMAH MAKAN (daftar.html)
+   Sumber data: dataset_final.geojson
+===================================================== */
+
 const tableCard = document.querySelector('.table-card');
 
 if (tableCard) {
+
     let daftarFeatures = [];
 
     const searchListInput = document.getElementById('searchRestaurant');
@@ -519,97 +523,318 @@ if (tableCard) {
     const filterPriceSelect = document.getElementById('filterPrice');
     const sortSelect = document.getElementById('sortRestaurant');
     const resetBtn = document.getElementById('resetFilter');
+
     const tableCountSpan = document.querySelector('.table-heading span');
     const datasetStatus = document.querySelector('.dataset-status');
     const emptyTableBox = document.querySelector('.empty-table');
     const tableElement = document.querySelector('.table-scroll table');
 
-    const tbody = document.createElement('tbody');
-    tableElement.appendChild(tbody);
+    // Membuat tbody untuk menampilkan data
+    let tbody = tableElement.querySelector('tbody');
 
+    if (!tbody) {
+        tbody = document.createElement('tbody');
+        tableElement.appendChild(tbody);
+    }
+
+    // Menampilkan data sesuai filter
     function renderTabelDaftar() {
+
         const keyword = searchListInput.value.trim().toLowerCase();
-        const activeBtn = document.querySelector('.region-filter-list button.selected');
-        const selectedRegion = activeBtn ? activeBtn.textContent.trim() : 'Semua wilayah';
+
+        const activeBtn = document.querySelector(
+            '.region-filter-list button.selected'
+        );
+
+        const selectedRegion = activeBtn
+            ? activeBtn.textContent.trim()
+            : 'Semua wilayah';
+
         const hoursVal = filterHoursSelect.value;
         const priceVal = filterPriceSelect.value;
         const sortVal = sortSelect.value;
 
         let hasil = daftarFeatures.filter(f => {
+
             const p = f.properties || {};
+
             const matchSearch =
                 (p.tempat || '').toLowerCase().includes(keyword) ||
                 (p.alamat || '').toLowerCase().includes(keyword);
+
             const matchReg = filterRegion(f, selectedRegion);
 
             let matchHours = true;
-            if (hoursVal === '23') matchHours = isOpenAfter23(p.jam_buka);
-            if (hoursVal === '24') matchHours = isOpen24Hours(p.jam_buka);
+
+            if (hoursVal === '23') {
+                matchHours = isOpenAfter23(p.jam_buka);
+            }
+
+            if (hoursVal === '24') {
+                matchHours = isOpen24Hours(p.jam_buka);
+            }
 
             const matchPrice = filterPrice(p.harga_makanan, priceVal);
+
             return matchSearch && matchReg && matchHours && matchPrice;
         });
 
+        // Pengurutan data
         hasil.sort((a, b) => {
+
             const pa = a.properties || {};
             const pb = b.properties || {};
-            if (sortVal === 'name') return (pa.tempat || '').localeCompare(pb.tempat || '');
-            if (sortVal === 'price') return (pa.harga_makanan || 'zzz').localeCompare(pb.harga_makanan || 'zzz');
+
+            if (sortVal === 'name') {
+                return (pa.tempat || '').localeCompare(pb.tempat || '');
+            }
+
+            if (sortVal === 'price') {
+                return (pa.harga_makanan || '').localeCompare(
+                    pb.harga_makanan || '',
+                    'id',
+                    { numeric: true }
+                );
+            }
+
             return (pa.jam_buka || '').localeCompare(pb.jam_buka || '');
         });
 
+        // Mengosongkan isi tabel sebelum menampilkan hasil baru
         tbody.innerHTML = '';
+        tbody.style.fontFamily = 'inherit';
+        tbody.style.fontSize = 'inherit';
+
         hasil.forEach(f => {
+
             const p = f.properties || {};
             const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td style="padding:10px;border-bottom:1px solid #edf0f4;font-size:11px;">
-                    <strong>${p.tempat || '-'}</strong><br>
-                    ${p.link ? `<a href="${p.link}" target="_blank" style="color:#315f9d;font-size:10px;">Buka Maps ↗</a>` : ''}
-                </td>
-                <td style="padding:10px;border-bottom:1px solid #edf0f4;font-size:11px;">${p.alamat || '-'}</td>
-                <td style="padding:10px;border-bottom:1px solid #edf0f4;font-size:11px;">${deteksiWilayah(f)}</td>
-                <td style="padding:10px;border-bottom:1px solid #edf0f4;font-size:11px;">${p.jam_buka || '-'}</td>
-                <td style="padding:10px;border-bottom:1px solid #edf0f4;font-size:11px;">${p.harga_makanan || '-'}</td>
-            `;
+
+            const tdNama = document.createElement('td');
+            tdNama.style.padding = '10px';
+            tdNama.style.borderBottom = '1px solid #edf0f4';
+            tdNama.style.fontSize = '11px';
+
+            const strong = document.createElement('strong');
+            strong.textContent = p.tempat || '-';
+            tdNama.appendChild(strong);
+
+            if (p.link) {
+                const br = document.createElement('br');
+                const link = document.createElement('a');
+
+                link.href = p.link;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = 'Buka Maps ↗';
+                link.style.color = '#315f9d';
+                link.style.fontSize = '10px';
+
+                tdNama.append(br, link);
+            }
+
+            tr.appendChild(tdNama);
+
+            [
+                p.alamat || '-',
+                deteksiWilayah(f),
+                p.jam_buka || '-',
+                p.harga_makanan || '-'
+            ].forEach(value => {
+
+                const td = document.createElement('td');
+                td.style.padding = '10px';
+                td.style.borderBottom = '1px solid #edf0f4';
+                td.style.fontSize = '11px';
+                td.textContent = value;
+
+                tr.appendChild(td);
+            });
+
             tbody.appendChild(tr);
         });
 
-        tableCountSpan.textContent = `${hasil.length} dari ${daftarFeatures.length} record`;
+        tableCountSpan.textContent =
+            `${hasil.length} dari ${daftarFeatures.length} record`;
+
+        if (emptyTableBox) {
+            emptyTableBox.style.display =
+                hasil.length === 0 ? 'block' : 'none';
+        }
     }
 
-    fetch('data/data_merged_rumahmakan.geojson')
-        .then(res => res.json())
+    // Memuat dataset terbaru
+    fetch('data/dataset_final.geojson')
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('File dataset_final.geojson tidak ditemukan');
+            }
+
+            return res.json();
+        })
         .then(data => {
+
             daftarFeatures = data.features || [];
-            if (emptyTableBox) emptyTableBox.style.display = 'none';
+
             if (datasetStatus) {
-                datasetStatus.innerHTML = `<span style="background:#10b981;"></span> ${daftarFeatures.length} dataset dimuat`;
+                datasetStatus.innerHTML =
+                    `<span style="background:#10b981;"></span> ${daftarFeatures.length} data rumah makan dimuat`;
+
                 datasetStatus.style.background = '#eaf7f1';
                 datasetStatus.style.borderColor = '#10b981';
                 datasetStatus.style.color = '#166534';
             }
-            renderTabelDaftar();
-        })
-        .catch(err => console.error('Gagal memuat daftar:', err));
 
+            document.fonts.ready.then(() => {
+                renderTabelDaftar();
+            });
+        })
+        .catch(err => {
+
+            console.error('Gagal memuat daftar:', err);
+
+            if (datasetStatus) {
+                datasetStatus.textContent = 'Gagal memuat dataset';
+            }
+
+            tableCountSpan.textContent = 'Data gagal dimuat';
+        });
+
+    // Event pencarian
     searchListInput.addEventListener('input', renderTabelDaftar);
+
+    // Event filter wilayah
     regionFilterBtns.forEach(btn => {
+
         btn.addEventListener('click', function () {
+
             regionFilterBtns.forEach(b => b.classList.remove('selected'));
+
             this.classList.add('selected');
+
             renderTabelDaftar();
         });
     });
+
+    // Event filter jam operasional
     filterHoursSelect.addEventListener('change', renderTabelDaftar);
+
+    // Event filter harga
     filterPriceSelect.addEventListener('change', renderTabelDaftar);
+
+    // Event pengurutan
     sortSelect.addEventListener('change', renderTabelDaftar);
+
+    // Event reset filter
     resetBtn.addEventListener('click', () => {
+
         searchListInput.value = '';
         filterHoursSelect.value = '';
         filterPriceSelect.value = '';
         sortSelect.value = 'name';
-        regionFilterBtns.forEach((b, i) => b.classList.toggle('selected', i === 0));
+
+        regionFilterBtns.forEach((b, i) => {
+            b.classList.toggle('selected', i === 0);
+        });
+
         renderTabelDaftar();
     });
+}
+
+/* =========================================
+   HALAMAN DAFTAR RUMAH MAKAN
+========================================= */
+
+const restaurantTableBody = document.getElementById('restaurantTableBody');
+
+if (restaurantTableBody) {
+
+    const totalRestaurant = document.getElementById('totalRestaurant');
+    const emptyTable = document.getElementById('emptyTable');
+
+    let restaurantData = [];
+
+    // Membaca dataset GeoJSON utama
+    fetch('data/dataset_final.geojson')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Dataset GeoJSON tidak ditemukan');
+            }
+            return response.json();
+        })
+        .then(data => {
+
+            restaurantData = data.features.map(feature => {
+
+                const p = feature.properties || {};
+
+                const alamat = p.alamat || '';
+
+                // Menentukan wilayah berdasarkan alamat
+                let wilayah = 'Kabupaten Banjar';
+
+                if (alamat.toLowerCase().includes('banjarmasin')) {
+                    wilayah = 'Banjarmasin';
+                } else if (
+                    alamat.toLowerCase().includes('banjarbaru') ||
+                    alamat.toLowerCase().includes('banjar baru')
+                ) {
+                    wilayah = 'Banjarbaru';
+                } else if (alamat.toLowerCase().includes('martapura')) {
+                    wilayah = 'Martapura';
+                }
+
+                return {
+                    nama: p.tempat || '-',
+                    alamat: alamat || '-',
+                    wilayah: wilayah,
+                    jam: p.jam_buka || '-',
+                    harga: p.harga_makanan || '-'
+                };
+            });
+
+            tampilkanDaftar(restaurantData);
+
+        })
+        .catch(error => {
+            console.error('Gagal memuat daftar rumah makan:', error);
+
+            totalRestaurant.textContent = 'Data gagal dimuat';
+            emptyTable.style.display = 'block';
+        });
+
+
+    // Menampilkan data ke tabel
+    function tampilkanDaftar(data) {
+
+        restaurantTableBody.innerHTML = '';
+
+        totalRestaurant.textContent =
+            `${data.length} dari ${restaurantData.length} record`;
+
+        emptyTable.style.display = data.length === 0 ? 'block' : 'none';
+
+        data.forEach(rumah => {
+
+            const row = document.createElement('tr');
+
+            [
+                rumah.nama,
+                rumah.alamat,
+                rumah.wilayah,
+                rumah.jam,
+                rumah.harga
+            ].forEach(value => {
+
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+
+            });
+
+            restaurantTableBody.appendChild(row);
+
+        });
+    }
+
 }
