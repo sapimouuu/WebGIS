@@ -3,18 +3,6 @@ const DATASET_CONFIG = {
     semua: {
         url: 'data/dataset_final.geojson',
         label: 'Semua Rumah Makan'
-    },
-    dekat200m: {
-        url: 'data/clipped_rumahmakan_200m.geojson',
-        label: 'Dekat Kos, Kampus & Perkantoran (200m)'
-    },
-    jam11: {
-        url: 'data/data_rumahmakan_diatasjam11.geojson',
-        label: 'Buka di Atas Jam 11 Malam'
-    },
-    harga25k: {
-        url: 'data/data_dibawah_25ribu.geojson',
-        label: 'Harga Terjangkau (< Rp25.000)'
     }
 };
 
@@ -124,6 +112,7 @@ if (mapElement) {
     let userLocation = null; // { lat, lng }
     let userMarker = null;
     let userRadiusCircle = null;
+    let userLocationLabel = 'Lokasi Anda Saat Ini';
 
     // Layer Tambahan Referensi Kos/Kampus/Kantor & Buffer 200m dari QGIS
     const layerKosKantor = L.layerGroup();
@@ -221,8 +210,8 @@ if (mapElement) {
             "Batas Kota Banjarmasin": layerBanjarmasin,
             "Batas Kota Banjarbaru": layerBanjarbaru,
             "Batas Kecamatan Martapura": layerMartapura,
-            "Titik Kos, Kampus, & Kantor": layerKosKantor,
-            "Radius Buffer 200m (QGIS)": layerBuffer
+            "Titik Kos, Kampus, Kantor": layerKosKantor,
+            "Radius Buffer 200m": layerBuffer
         }
     ).addTo(map);
 
@@ -257,6 +246,7 @@ if (mapElement) {
     // Fungsi Mengatur Titik Lokasi & Lingkaran Radius Pengguna
     function setUserPosition(lat, lng, labelPopup = 'Lokasi Anda Saat Ini') {
         userLocation = { lat, lng };
+        userLocationLabel = labelPopup;
         const radiusMeter = radiusSlider ? Number(radiusSlider.value) : 1000;
 
         if (userMarker) map.removeLayer(userMarker);
@@ -329,19 +319,37 @@ if (mapElement) {
     map.on('click', (e) => {
         setUserPosition(e.latlng.lat, e.latlng.lng, 'Titik Lokasi Pilihan');
     });
-
+    
     // Event Geser Slider Radius Jarak
     if (radiusSlider) {
         radiusSlider.addEventListener('input', () => {
             if (!userLocation) return;
+
             const radiusMeter = Number(radiusSlider.value);
-            if (radiusValue) radiusValue.textContent = formatJarak(radiusMeter);
+
+            // Memperbarui angka radius di sidebar
+            if (radiusValue) {
+                radiusValue.textContent = formatJarak(radiusMeter);
+            }
+
+            // Memperbarui lingkaran radius pada peta
             if (userRadiusCircle) {
                 userRadiusCircle.setRadius(radiusMeter);
             }
+
+            // Memperbarui keterangan popup marker merah
+            if (userMarker) {
+                userMarker.setPopupContent(
+                    `<b>📍 ${userLocationLabel}</b><br>
+                    Radius pencarian: ${formatJarak(radiusMeter)}`
+                );
+            }
+
+            // Memperbarui hasil pencarian
             updateResults();
         });
     }
+
 
     if (btnClearLocation) {
         btnClearLocation.addEventListener('click', clearUserPosition);
