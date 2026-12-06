@@ -1,7 +1,7 @@
 // KONFIGURASI DATASET GEOJSON SESUAI ISI FOLDER data/
 const DATASET_CONFIG = {
     semua: {
-        url: 'data/dataset_rumahmakan.geojson',
+        url: 'data/dataset_final.geojson',
         label: 'Semua Rumah Makan'
     },
     dekat200m: {
