@@ -129,7 +129,7 @@ if (mapElement) {
     const layerKosKantor = L.layerGroup();
     const layerBuffer = L.layerGroup();
 
-    fetch('data/ref_kantor_kos.geojson')
+    fetch('data/kos_kantor_final.geojson')
         .then(r => r.ok ? r.json() : null)
         .then(data => {
             if (!data) return;
@@ -144,7 +144,7 @@ if (mapElement) {
             }).addTo(layerKosKantor);
         });
 
-    fetch('data/buffer_ref_kantor_kos.geojson')
+    fetch('data/buffer.geojson')
         .then(r => r.ok ? r.json() : null)
         .then(data => {
             if (!data) return;
