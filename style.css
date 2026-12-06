@@ -1065,6 +1065,26 @@ a {
     font-family: inherit;
 }
 
+/* FONT TABEL DAFTAR RUMAH MAKAN */
+.table-scroll table,
+.table-scroll table thead,
+.table-scroll table tbody,
+.table-scroll table tr,
+.table-scroll table th,
+.table-scroll table td {
+    font-family: 'Segoe UI', Arial, sans-serif !important;
+}
+
+.table-scroll table td {
+    font-size: 11px !important;
+    line-height: 1.5;
+    vertical-align: top;
+}
+
+.table-scroll table th {
+    font-family: 'Segoe UI', Arial, sans-serif !important;
+}
+
 .table-scroll table td {
     font-family: inherit;
 }
