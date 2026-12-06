@@ -279,10 +279,17 @@ body {
     gap: 8px;
 }
 
-.legend-dot {
+.legend-dot-1 {
     width: 9px;
     height: 9px;
     background: #6f91da;
+    border-radius: 50%;
+}
+
+.legend-dot-2 {
+    width: 9px;
+    height: 9px;
+    background: #ab6fe2;
     border-radius: 50%;
 }
 
