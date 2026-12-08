@@ -1,3 +1,8 @@
+// REFERENSI LAYER BATAS WILAYAH
+let layerBanjarmasin = null;
+let layerBanjarbaru = null;
+let layerMartapura = null;
+
 // KONFIGURASI DATASET GEOJSON SESUAI ISI FOLDER data/
 const DATASET_CONFIG = {
     semua: {
@@ -24,34 +29,61 @@ function formatJarak(meter) {
     return `${(meter / 1000).toFixed(2)} km`;
 }
 
-// FUNGSI HELPER FILTER & PARSING
-function filterRegion(feature, region) {
-    if (!region || region === 'Semua Wilayah' || region === 'Semua wilayah') return true;
+// MEMERIKSA APAKAH TITIK BERADA DI DALAM POLYGON WILAYAH
+function titikDalamWilayah(feature, boundaryLayer) {
+    if (!boundaryLayer) return false;
 
-    const address = (feature.properties.alamat || '').toLowerCase();
-    const coords = feature.geometry && feature.geometry.coordinates;
-    const lng = coords ? coords[0] : 0;
-    const lat = coords ? coords[1] : 0;
+    const coords = feature.geometry?.coordinates;
 
-    if (region === 'Banjarmasin') {
-        return address.includes('banjarmasin') || (lng < 114.66);
+    if (!coords || feature.geometry.type !== 'Point') {
+        return false;
     }
 
-    if (region === 'Martapura') {
-        return address.includes('martapura') ||
-               (lng >= 114.825 && lat >= -3.436);
+    const [lng, lat] = coords;
+
+    if (!Number.isFinite(lng) || !Number.isFinite(lat)) {
+        return false;
+    }
+
+    const titik = turf.point([lng, lat]);
+    const batas = boundaryLayer.toGeoJSON();
+
+    const daftarPolygon = batas.type === 'FeatureCollection'
+        ? batas.features
+        : [batas];
+
+    return daftarPolygon.some(polygon => {
+        if (
+            !polygon.geometry ||
+            !['Polygon', 'MultiPolygon'].includes(polygon.geometry.type)
+        ) {
+            return false;
+        }
+
+        return turf.booleanPointInPolygon(titik, polygon);
+    });
+}
+
+// FILTER BERDASARKAN BATAS POLYGON WILAYAH
+function filterRegion(feature, region) {
+    if (!region || region === 'Semua Wilayah' ||
+        region === 'Semua wilayah') {
+        return true;
+    }
+
+    if (region === 'Banjarmasin') {
+        return titikDalamWilayah(feature, layerBanjarmasin);
     }
 
     if (region === 'Banjarbaru') {
-        const isMartapuraArea = address.includes('martapura') || (lng >= 114.825 && lat >= -3.436);
-        if (isMartapuraArea) return false;
-
-        return address.includes('banjarbaru') ||
-               address.includes('banjar baru') ||
-               (lng >= 114.66 && lat < -3.40);
+        return titikDalamWilayah(feature, layerBanjarbaru);
     }
 
-    return true;
+    if (region === 'Martapura') {
+        return titikDalamWilayah(feature, layerMartapura);
+    }
+
+    return false;
 }
 
 function isOpen24Hours(hours) {
@@ -146,7 +178,7 @@ if (mapElement) {
     // LAYER BATAS WILAYAH
     // ========================================
 
-    const layerBanjarmasin = L.geoJSON(null, {
+    layerBanjarmasin = L.geoJSON(null, {
         style: {
             color: '#2563eb',
             weight: 2,
@@ -155,7 +187,7 @@ if (mapElement) {
         }
     });
 
-    const layerBanjarbaru = L.geoJSON(null, {
+    layerBanjarbaru = L.geoJSON(null, {
         style: {
             color: '#16a34a',
             weight: 2,
@@ -164,7 +196,7 @@ if (mapElement) {
         }
     });
 
-    const layerMartapura = L.geoJSON(null, {
+    layerMartapura = L.geoJSON(null, {
         style: {
             color: '#f59e0b',
             weight: 2,
@@ -514,50 +546,77 @@ if (mapElement) {
         }
     }
 
-    function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
+async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
+    try {
+        // Tunggu sampai seluruh batas wilayah selesai dimuat
+        await batasWilayahSiap;
+
         const cfg = DATASET_CONFIG[kodeDataset] || DATASET_CONFIG.semua;
-        if (legendLabel) legendLabel.textContent = cfg.label;
+
+        if (legendLabel) {
+            legendLabel.textContent = cfg.label;
+        }
 
         if (kodeDataset === 'dekat200m') {
             layerKosKantor.addTo(map);
             layerBuffer.addTo(map);
         }
 
-        fetch(cfg.url)
-            .then(res => {
-                if (!res.ok) throw new Error(`File ${cfg.url} tidak ditemukan`);
-                return res.json();
-            })
-            .then(data => {
-                allFeatures = data.features || [];
+        const res = await fetch(cfg.url);
 
-                if (isFirstLoad) {
-                    const params = new URLSearchParams(window.location.search);
-                    const selectedRegions = (params.get('wilayah') || '').split(',').filter(Boolean);
-                    const keywordFromHome = params.get('cari');
+        if (!res.ok) {
+            throw new Error(`File ${cfg.url} tidak ditemukan`);
+        }
 
-                    if (selectedRegions.length > 0) {
-                        // Jika halaman dibuka dengan parameter wilayah dari halaman lain
-                        regionButtons.forEach(button => {
-                            const regionName = button.textContent.trim().toLowerCase();
-                            button.classList.toggle('active', selectedRegions.includes(regionName));
-                        });
-                    } else {
-                        // Jika halaman dibuka secara langsung, tampilkan semua wilayah
-                        regionButtons.forEach(button => {
-                            const regionName = button.textContent.trim().toLowerCase();
-                            button.classList.toggle('active', regionName === 'semua wilayah');
-                        });
-                    }
-                    if (keywordFromHome) searchInput.value = keywordFromHome;
-                    if (emptyResult) emptyResult.remove();
-                    resultSection.appendChild(dropdown);
-                }
+        const data = await res.json();
 
-                updateResults();
-            })
-            .catch(err => console.error('Gagal memuat GeoJSON:', err));
+        allFeatures = data.features || [];
+
+        if (isFirstLoad) {
+            const params = new URLSearchParams(window.location.search);
+            const selectedRegions = (params.get('wilayah') || '')
+                .split(',')
+                .filter(Boolean)
+                .map(region => region.toLowerCase());
+
+            const keywordFromHome = params.get('cari');
+
+            if (selectedRegions.length > 0) {
+                regionButtons.forEach(button => {
+                    const regionName = button.textContent.trim().toLowerCase();
+
+                    button.classList.toggle(
+                        'active',
+                        selectedRegions.includes(regionName)
+                    );
+                });
+            } else {
+                regionButtons.forEach(button => {
+                    const regionName = button.textContent.trim().toLowerCase();
+
+                    button.classList.toggle(
+                        'active',
+                        regionName === 'semua wilayah'
+                    );
+                });
+            }
+
+            if (keywordFromHome) {
+                searchInput.value = keywordFromHome;
+            }
+
+            if (emptyResult) emptyResult.remove();
+
+            resultSection.appendChild(dropdown);
+        }
+
+        // Tampilkan ulang hasil sesuai filter
+        updateResults();
+
+    } catch (err) {
+        console.error('Gagal memuat GeoJSON:', err);
     }
+}
 
     if (datasetSelect) {
         datasetSelect.addEventListener('change', (e) => muatDatasetPeta(e.target.value, false));
