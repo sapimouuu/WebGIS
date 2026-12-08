@@ -439,26 +439,171 @@ if (mapElement) {
         });
     }
 
-
     if (btnClearLocation) {
         btnClearLocation.addEventListener('click', clearUserPosition);
     }
 
-    function createPopup(feature, layer) {
-        const info = feature.properties || {};
-        const jarakInfo = info._jarakMeter !== undefined
-            ? `<span style="display:inline-block;margin-bottom:6px;padding:2px 6px;background:#dbeafe;color:#1e40af;border-radius:4px;font-size:11px;font-weight:600;">📏 ${formatJarak(info._jarakMeter)} dari lokasi Anda</span><br>`
-            : '';
 
-        layer.bindPopup(`
-            <b>${info.tempat || '-'}</b><br>
-            ${jarakInfo}
-            ${info.alamat || '-'}<br><br>
-            <b>Jam Operasional:</b> ${info.jam_buka || '-'}<br>
-            <b>Kisaran Harga:</b> ${info.harga_makanan || '-'}<br><br>
-            ${info.link ? `<a href="${info.link}" target="_blank">Lihat di Google Maps</a>` : ''}
-        `);
-    }
+function getGambarRumahMakan(id) {
+    const daftarGambar = {
+        1: '1960.jpg',
+        2: '20in.jpg',
+        3: 'aiakawa.jpg',
+        4: 'anawas.jpg',
+        5: 'arunika.jpg',
+        6: 'abws pasar lama.jpg',
+        7: 'abws ternate.jpg',
+        8: 'pink.jpg',
+        9: 'agkp kp.jpg',
+        10: 'agkp pr.jpg',
+        11: 'gramme.jpg',
+        12: 'bangkit bjb.jpg',
+        13: 'bangkit bjm.jpg',
+        14: 'mie ayam nugroho.jpg',
+        15: 'seblak wi4.jpg',
+        16: 'kokoro.jpg',
+        17: 'richeese kt.jpg',
+        18: 'gas.jpg',
+        19: 'gubuk ale.jpg',
+        20: 'rahayu fc.jpg',
+        21: 'kubiek.jpg',
+        22: 'bakso pak min.jpg',
+        23: 'lamajesty.jpg',
+        24: 'laponda.jpg',
+        25: 'lodjie.jpg',
+        26: 'nasgor umbuy.jpg',
+        27: 'gacoan landasan ulin.jpg',
+        28: 'gacoan bjb.jpg',
+        29: 'gacoan bjm.jpg',
+        30: 'warmindo palm.jpg',
+        31: 'mxl.jpg',
+        32: 'katsu amang.jpg',
+        33: 'nordu bjb.jpg',
+        34: 'nordu kt.jpg',
+        35: 'nordu bjb kota.jpg',
+        36: 'nordu capung.jpg',
+        37: 'om neo.jpg',
+        38: 'marisa 2.jpg',
+        39: 'pondok mkn remaja.jpg',
+        40: 'mama habibi.jpg',
+        41: 'rm bebek ma haji.jpg',
+        42: 'rm orari.jpg',
+        43: 'towhere.jpg',
+        44: 'taichan big borneo.jpg',
+        45: 'warung acil inung.jpg',
+        46: 'abg h iyan.jpg',
+        47: 'rm suramadu.jpg',
+        48: 'rm yuli.jpg',
+        49: 'padatuan.jpg',
+        50: 'rustic.jpg',
+        51: 'sarla.jpg',
+        52: 'bangkit 2.jpg',
+        53: 'barokah.jpg',
+        54: 'abg mas jono.jpg',
+        55: 'sedap malam.jpg',
+        56: 'sate sederhana.jpg',
+        57: 'gondronk.jpg',
+        58: '3 dara.jpg',
+        59: 'sei bjm.jpg',
+        60: 'spaceground.jpg',
+        61: 'aime.jpg',
+        62: 'acil imai.jpg',
+        63: 'titik tenang.jpg',
+        64: 'serasa.jpg',
+        65: 'urbanjar.jpg',
+        66: 'wp bahari.jpg',
+        67: 'lc.jpg',
+        68: 'cwie mie.jpg',
+        69: 'warung acil endang.jpg',
+        70: 'warung adit.jpg',
+        71: 'warung al khaizan.jpg',
+        72: 'karoma.jpg',
+        73: 'bohobe.jpg',
+        74: 'gardu.jpg',
+        75: 'gudeng ygy.jpg',
+        76: 'hj ilis.jpg',
+        77: 'idm nusantara.jpg',
+        78: 'bysora.jpg',
+        79: '2 bersaudara.jpg',
+        80: 'warung julak.jpg',
+        81: 'al mira.jpg',
+        82: 'telu sedulur 1.jpg',
+        83: 'wm rizky.jpg',
+        84: 'mama edo.jpg',
+        85: 'apk.jpg',
+        86: 'mbak siti.jpg',
+        87: 'naja.jpg',
+        88: 'nasgor bejo.jpg',
+        89: 'tempat bicara.jpg',
+        90: 'pawargo.jpg',
+        91: 'warung ipul.jpg',
+        92: 'pak mus.jpg',
+        93: 'mbah uti.jpg',
+        94: 'warung rahayu.jpg',
+        95: 'iwan samudra.jpg',
+        96: 'sidomulyo.jpg',
+        97: 'tanpa wadah.jpg',
+        98: 'ulumi.jpg',
+        99: 'kediri 3.jpg',
+        100: 'kediri 1.jpg'
+    };
+
+    return daftarGambar[id]
+        ? `images/${encodeURIComponent(daftarGambar[id])}`
+        : '';
+}
+
+
+function createPopup(feature, layer) {
+    const info = feature.properties || {};
+    const gambar = getGambarRumahMakan(info.id);
+
+    const jarakInfo = info._jarakMeter !== undefined
+        ? `<span class="popup-jarak">📏 ${formatJarak(info._jarakMeter)} dari lokasi Anda</span>`
+        : '';
+
+    const gambarInfo = gambar
+        ? `<img class="popup-gambar"
+            src="${gambar}"
+            alt="${info.tempat || 'Foto rumah makan'}"
+            onerror="this.style.display='none';">`
+        : '';
+
+    layer.bindPopup(`
+        <div class="popup-card">
+            ${gambarInfo}
+
+            <div class="popup-body">
+                <b class="popup-nama">${info.tempat || '-'}</b>
+
+                ${jarakInfo}
+
+                <div class="popup-alamat">
+                    ${info.alamat || '-'}
+                </div>
+
+                <div class="popup-detail">
+                    <b>Jam Operasional:</b>
+                    ${info.jam_buka || '-'}
+                </div>
+
+                <div class="popup-detail">
+                    <b>Kisaran Harga:</b>
+                    ${info.harga_makanan || '-'}
+                </div>
+
+                ${info.link
+                    ? `<a class="popup-link" href="${info.link}"
+                        target="_blank" rel="noopener noreferrer">
+                        Lihat di Google Maps
+                    </a>`
+                    : ''}
+            </div>
+        </div>
+    `, {
+        className: 'popup-rumah-makan'
+    });
+}
 
     function updateResults() {
         const keyword = searchInput.value.trim().toLowerCase();
