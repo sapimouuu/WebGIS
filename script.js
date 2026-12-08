@@ -99,7 +99,7 @@ function deteksiWilayah(feature) {
 const mapElement = document.getElementById('map');
 
 if (mapElement) {
-    const map = L.map('map').setView([-3.355, 114.68], 11);
+    const map = L.map('map').setView([-3.38, 114.72], 10);
 
     const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -173,30 +173,87 @@ if (mapElement) {
         }
     });
 
+    // FUNGSI ZOOM OTOMATIS BERDASARKAN WILAYAH
+    async function zoomToRegion(region) {
+
+        // Menunggu semua batas wilayah selesai dimuat
+        await batasWilayahSiap;
+
+        let targetLayer;
+
+        if (region === 'Banjarmasin') {
+            targetLayer = layerBanjarmasin;
+        } else if (region === 'Banjarbaru') {
+            targetLayer = layerBanjarbaru;
+        } else if (region === 'Martapura') {
+            targetLayer = layerMartapura;
+        }
+
+        // Zoom ke wilayah yang dipilih
+        if (targetLayer) {
+            const bounds = targetLayer.getBounds();
+
+            if (bounds.isValid()) {
+                map.fitBounds(bounds, {
+                    padding: [30, 30],
+                    maxZoom: 13
+                });
+            } else {
+                console.error('Batas wilayah kosong:', region);
+            }
+
+            return;
+        }
+
+        // Zoom untuk semua wilayah
+        if (
+            region === 'Semua Wilayah' ||
+            region === 'Semua wilayah'
+        ) {
+            const bounds = L.latLngBounds([]);
+
+            [layerBanjarmasin, layerBanjarbaru, layerMartapura]
+                .forEach(layer => {
+                    if (layer.getLayers().length > 0) {
+                        bounds.extend(layer.getBounds());
+                    }
+                });
+
+            if (bounds.isValid()) {
+                map.fitBounds(bounds, {
+                    padding: [30, 30],
+                    maxZoom: 11
+                });
+            }
+        }
+    }
+
     // Memuat GeoJSON batas wilayah
-    fetch('data/batas_bjm.geojson')
-        .then(res => {
-            if (!res.ok) throw new Error('File batas Banjarmasin tidak ditemukan');
-            return res.json();
-        })
-        .then(data => layerBanjarmasin.addData(data))
-        .catch(err => console.error(err));
+    const batasWilayahSiap = Promise.all([
+        fetch('data/batas_bjm.geojson')
+            .then(res => {
+                if (!res.ok) throw new Error('File batas Banjarmasin tidak ditemukan');
+                return res.json();
+            })
+            .then(data => layerBanjarmasin.addData(data)),
 
-    fetch('data/batas_bjb.geojson')
-        .then(res => {
-            if (!res.ok) throw new Error('File batas Banjarbaru tidak ditemukan');
-            return res.json();
-        })
-        .then(data => layerBanjarbaru.addData(data))
-        .catch(err => console.error(err));
+        fetch('data/batas_bjb.geojson')
+            .then(res => {
+                if (!res.ok) throw new Error('File batas Banjarbaru tidak ditemukan');
+                return res.json();
+            })
+            .then(data => layerBanjarbaru.addData(data)),
 
-    fetch('data/martapura.geojson')
-        .then(res => {
-            if (!res.ok) throw new Error('File batas Martapura tidak ditemukan');
-            return res.json();
-        })
-        .then(data => layerMartapura.addData(data))
-        .catch(err => console.error(err));
+        fetch('data/martapura.geojson')
+            .then(res => {
+                if (!res.ok) throw new Error('File batas Martapura tidak ditemukan');
+                return res.json();
+            })
+            .then(data => layerMartapura.addData(data))
+    ]).catch(err => {
+        console.error('Gagal memuat batas wilayah:', err);
+    });
+    
 
     // ========================================
     // KONTROL LAYER PETA
@@ -480,9 +537,16 @@ if (mapElement) {
                     const keywordFromHome = params.get('cari');
 
                     if (selectedRegions.length > 0) {
+                        // Jika halaman dibuka dengan parameter wilayah dari halaman lain
                         regionButtons.forEach(button => {
                             const regionName = button.textContent.trim().toLowerCase();
                             button.classList.toggle('active', selectedRegions.includes(regionName));
+                        });
+                    } else {
+                        // Jika halaman dibuka secara langsung, tampilkan semua wilayah
+                        regionButtons.forEach(button => {
+                            const regionName = button.textContent.trim().toLowerCase();
+                            button.classList.toggle('active', regionName === 'semua wilayah');
                         });
                     }
                     if (keywordFromHome) searchInput.value = keywordFromHome;
@@ -503,6 +567,13 @@ if (mapElement) {
         button.addEventListener('click', function () {
             regionButtons.forEach(item => item.classList.remove('active'));
             this.classList.add('active');
+
+            const selectedRegion = this.textContent.trim();
+
+            // Zoom otomatis ke wilayah yang dipilih
+            zoomToRegion(selectedRegion);
+
+            // Memperbarui hasil rumah makan
             updateResults();
         });
     });
@@ -514,10 +585,7 @@ if (mapElement) {
 }
 
 
-/* =====================================================
-   LOGIKA HALAMAN DAFTAR RUMAH MAKAN (daftar.html)
-   Sumber data: dataset_final.geojson
-===================================================== */
+/* daftar rumah makan */
 
 const tableCard = document.querySelector('.table-card');
 
