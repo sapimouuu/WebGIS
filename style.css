@@ -293,6 +293,20 @@ body {
     border-radius: 50%;
 }
 
+.legend-dot-3 {
+    width: 9px;
+    height: 9px;
+    background: #16a34a;
+    border-radius: 50%;
+}
+
+.legend-dot-4 {
+    width: 9px;
+    height: 9px;
+    background: #eab308;
+    border-radius: 50%;
+}
+
 /* RESPONSIVE HP & TABLET */
 @media (max-width: 850px) {
     .topbar {

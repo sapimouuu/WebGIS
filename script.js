@@ -125,6 +125,19 @@ function deteksiWilayah(feature) {
     return 'Kalimantan Selatan';
 }
 
+// MENENTUKAN WARNA TITIK BERDASARKAN WILAYAH
+function getWarnaMarker(feature) {
+    const wilayah = deteksiWilayah(feature);
+
+    const warna = {
+        'Banjarmasin': '#2563eb', // Biru
+        'Banjarbaru': '#16a34a',  // Hijau
+        'Martapura': '#eab308'    // Kuning
+    };
+
+    return warna[wilayah] || '#6b7280';
+}
+
 // =========================================================================
 // 1. LOGIKA HALAMAN PETA (peta.html)
 // =========================================================================
@@ -658,6 +671,41 @@ function createPopup(feature, layer) {
             type: 'FeatureCollection',
             features: filteredFeatures
         }, {
+            pointToLayer: function(feature, latlng) {
+                const warna = getWarnaMarker(feature);
+
+                const iconPin = L.divIcon({
+                    className: '',
+                    html: `
+                        <div style="
+                            width: 26px;
+                            height: 26px;
+                            background: ${warna};
+                            border: 2px solid white;
+                            border-radius: 50% 50% 50% 0;
+                            transform: rotate(-45deg);
+                            box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        ">
+                            <div style="
+                                width: 8px;
+                                height: 8px;
+                                background: white;
+                                border-radius: 50%;
+                            "></div>
+                        </div>
+                    `,
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 26],
+                    popupAnchor: [0, -24]
+                });
+
+                return L.marker(latlng, {
+                    icon: iconPin
+                });
+            },
             onEachFeature: createPopup
         }).addTo(map);
 
