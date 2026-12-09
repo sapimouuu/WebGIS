@@ -150,7 +150,7 @@ if (mapElement) {
 
     let allFeatures = [];
     let resultLayer;
-    let userLocation = null; // { lat, lng }
+    let userLocation = null;
     let userMarker = null;
     let userRadiusCircle = null;
     let userLocationLabel = 'Lokasi Anda Saat Ini';

@@ -1648,17 +1648,63 @@ a {
     border: none !important;
 }
 
-/* Ukuran popup pada HP */
+/* Ukuran popup rumah makan di HP */
 @media (max-width: 600px) {
-    .leaflet-popup-content-wrapper {
+    .popup-rumah-makan .leaflet-popup-content-wrapper {
         max-width: 240px;
     }
 
-    .leaflet-popup-content {
-        width: 200px !important;
-        max-height: 180px;
+    .popup-rumah-makan .leaflet-popup-content {
+        width: 210px !important;
+        margin: 8px;
+    }
+
+    .popup-card {
+        max-width: 210px;
+    }
+
+    .popup-gambar {
+        width: 100%;
+        height: 100px;
+        object-fit: cover;
+    }
+
+    .popup-body {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .popup-nama {
+        font-size: 13px;
+    }
+
+    .popup-alamat,
+    .popup-detail {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+}
+
+/* Memperbesar area tombol layer agar mudah disentuh di HP */
+@media (max-width: 600px) {
+    .leaflet-control-layers-toggle {
+        width: 44px;
+        height: 44px;
+        background-size: 24px 24px;
+    }
+
+    .leaflet-control-layers {
+        border-radius: 10px;
+    }
+
+    .leaflet-control-layers-expanded {
+        padding: 10px;
+        max-height: 60vh;
         overflow-y: auto;
-        margin: 10px;
-        font-size: 12px;
+    }
+
+    .leaflet-control-layers label {
+        padding: 6px 2px;
+        font-size: 13px;
     }
 }
