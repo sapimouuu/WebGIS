@@ -388,9 +388,9 @@ a {
     height: 34px;
     display: grid;
     place-items: center;
-    background: #315f9d;
+    background: transparent;
     color: white;
-    border-radius: 9px;
+    border-radius: 0;
     font-size: 22px;
 }
 
