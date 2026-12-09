@@ -130,9 +130,9 @@ function getWarnaMarker(feature) {
     const wilayah = deteksiWilayah(feature);
 
     const warna = {
-        'Banjarmasin': '#2563eb', // Biru
-        'Banjarbaru': '#16a34a',  // Hijau
-        'Martapura': '#eab308'    // Kuning
+        'Banjarmasin': '#2563eb',
+        'Banjarbaru': '#16a34a',
+        'Martapura': '#eab308'
     };
 
     return warna[wilayah] || '#6b7280';

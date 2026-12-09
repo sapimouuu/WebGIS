@@ -1647,3 +1647,18 @@ a {
     padding: 0 !important;
     border: none !important;
 }
+
+/* Ukuran popup pada HP */
+@media (max-width: 600px) {
+    .leaflet-popup-content-wrapper {
+        max-width: 240px;
+    }
+
+    .leaflet-popup-content {
+        width: 200px !important;
+        max-height: 180px;
+        overflow-y: auto;
+        margin: 10px;
+        font-size: 12px;
+    }
+}
