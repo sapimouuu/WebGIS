@@ -1,9 +1,7 @@
-// REFERENSI LAYER BATAS WILAYAH
 let layerBanjarmasin = null;
 let layerBanjarbaru = null;
 let layerMartapura = null;
 
-// KONFIGURASI DATASET GEOJSON SESUAI ISI FOLDER data/
 const DATASET_CONFIG = {
     semua: {
         url: 'data/dataset_final.geojson',
@@ -11,7 +9,6 @@ const DATASET_CONFIG = {
     }
 };
 
-// RUMUS HAVERSINE: MENGHITUNG JARAK (METER) ANTARA 2 TITIK KOORDINAT
 function hitungJarakMeter(lat1, lon1, lat2, lon2) {
     const R = 6371000; // Radius bumi dalam meter
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -29,7 +26,6 @@ function formatJarak(meter) {
     return `${(meter / 1000).toFixed(2)} km`;
 }
 
-// MEMERIKSA APAKAH TITIK BERADA DI DALAM POLYGON WILAYAH
 function titikDalamWilayah(feature, boundaryLayer) {
     if (!boundaryLayer) return false;
 
@@ -64,7 +60,6 @@ function titikDalamWilayah(feature, boundaryLayer) {
     });
 }
 
-// FILTER BERDASARKAN BATAS POLYGON WILAYAH
 function filterRegion(feature, region) {
     if (!region || region === 'Semua Wilayah' ||
         region === 'Semua wilayah') {
@@ -92,20 +87,26 @@ function isOpen24Hours(hours) {
 
 function isOpenAfter23(hours) {
     const text = (hours || '').trim();
+
     if (isOpen24Hours(text)) return true;
 
-    const match = text.match(/(\d{1,2})[.:](\d{2})\s*[–—-]\s*(\d{1,2})[.:](\d{2})/);
+    const match = text.match(
+        /(\d{1,2})[.:](\d{2})\s*[–—-]\s*(\d{1,2})[.:](\d{2})/
+    );
+
     if (!match) return false;
 
     const start = Number(match[1]) * 60 + Number(match[2]);
     let end = Number(match[3]) * 60 + Number(match[4]);
+
     if (end <= start) end += 1440;
 
-    return start <= 1380 && end > 1380;
+    return end > 1380;
 }
 
 function filterPrice(price, selectedPrice) {
     if (!selectedPrice) return true;
+
     const match = (price || '').match(/<\s*Rp\s*([\d.]+)/i);
     if (!match) return false;
 
@@ -125,7 +126,6 @@ function deteksiWilayah(feature) {
     return 'Kalimantan Selatan';
 }
 
-// MENENTUKAN WARNA TITIK BERDASARKAN WILAYAH
 function getWarnaMarker(feature) {
     const wilayah = deteksiWilayah(feature);
 
@@ -138,9 +138,6 @@ function getWarnaMarker(feature) {
     return warna[wilayah] || '#6b7280';
 }
 
-// =========================================================================
-// 1. LOGIKA HALAMAN PETA (peta.html)
-// =========================================================================
 const mapElement = document.getElementById('map');
 
 if (mapElement) {
@@ -152,14 +149,11 @@ if (mapElement) {
 
     let allFeatures = [];
     let resultLayer;
-
-    // Variabel State Lokasi Pengguna & Radius
     let userLocation = null; // { lat, lng }
     let userMarker = null;
     let userRadiusCircle = null;
     let userLocationLabel = 'Lokasi Anda Saat Ini';
 
-    // Layer Tambahan Referensi Kos/Kampus/Kantor & Buffer 200m dari QGIS
     const layerKosKantor = L.layerGroup();
     const layerBuffer = L.layerGroup();
 
@@ -186,10 +180,6 @@ if (mapElement) {
                 style: { color: '#ef4444', weight: 1.5, fillColor: '#ef4444', fillOpacity: 0.12 }
             }).addTo(layerBuffer);
         });
-
-    // ========================================
-    // LAYER BATAS WILAYAH
-    // ========================================
 
     layerBanjarmasin = L.geoJSON(null, {
         style: {
@@ -218,10 +208,7 @@ if (mapElement) {
         }
     });
 
-    // FUNGSI ZOOM OTOMATIS BERDASARKAN WILAYAH
     async function zoomToRegion(region) {
-
-        // Menunggu semua batas wilayah selesai dimuat
         await batasWilayahSiap;
 
         let targetLayer;
@@ -234,7 +221,6 @@ if (mapElement) {
             targetLayer = layerMartapura;
         }
 
-        // Zoom ke wilayah yang dipilih
         if (targetLayer) {
             const bounds = targetLayer.getBounds();
 
@@ -250,7 +236,6 @@ if (mapElement) {
             return;
         }
 
-        // Zoom untuk semua wilayah
         if (
             region === 'Semua Wilayah' ||
             region === 'Semua wilayah'
@@ -273,7 +258,6 @@ if (mapElement) {
         }
     }
 
-    // Memuat GeoJSON batas wilayah
     const batasWilayahSiap = Promise.all([
         fetch('data/batas_bjm.geojson')
             .then(res => {
@@ -298,11 +282,6 @@ if (mapElement) {
     ]).catch(err => {
         console.error('Gagal memuat batas wilayah:', err);
     });
-    
-
-    // ========================================
-    // KONTROL LAYER PETA
-    // ========================================
 
     L.control.layers(
         {
@@ -317,8 +296,6 @@ if (mapElement) {
         }
     ).addTo(map);
 
-
-    // Elemen Sidebar
     const datasetSelect = document.getElementById('datasetSelect');
     const searchInput = document.getElementById('search');
     const regionButtons = document.querySelectorAll('.region-list button');
@@ -329,7 +306,6 @@ if (mapElement) {
     const emptyResult = document.querySelector('.empty-result');
     const legendLabel = document.getElementById('legendLabel');
 
-    // Elemen Filter GPS & Radius
     const btnLocateMe = document.getElementById('btnLocateMe');
     const btnClearLocation = document.getElementById('btnClearLocation');
     const radiusSliderContainer = document.getElementById('radiusSliderContainer');
@@ -345,7 +321,6 @@ if (mapElement) {
     dropdown.appendChild(dropdownTitle);
     dropdown.appendChild(resultList);
 
-    // Fungsi Mengatur Titik Lokasi & Lingkaran Radius Pengguna
     function setUserPosition(lat, lng, labelPopup = 'Lokasi Anda Saat Ini') {
         userLocation = { lat, lng };
         userLocationLabel = labelPopup;
@@ -417,37 +392,28 @@ if (mapElement) {
         });
     }
 
-    // Event Klik Langsung di Peta (Bisa dipakai simulasi posisi kampus/kos saat demo!)
     map.on('click', (e) => {
         setUserPosition(e.latlng.lat, e.latlng.lng, 'Titik Lokasi Pilihan');
     });
     
-    // Event Geser Slider Radius Jarak
     if (radiusSlider) {
         radiusSlider.addEventListener('input', () => {
             if (!userLocation) return;
 
             const radiusMeter = Number(radiusSlider.value);
 
-            // Memperbarui angka radius di sidebar
             if (radiusValue) {
                 radiusValue.textContent = formatJarak(radiusMeter);
             }
-
-            // Memperbarui lingkaran radius pada peta
             if (userRadiusCircle) {
                 userRadiusCircle.setRadius(radiusMeter);
             }
-
-            // Memperbarui keterangan popup marker merah
             if (userMarker) {
                 userMarker.setPopupContent(
                     `<b>📍 ${userLocationLabel}</b><br>
                     Radius pencarian: ${formatJarak(radiusMeter)}`
                 );
             }
-
-            // Memperbarui hasil pencarian
             updateResults();
         });
     }
@@ -455,7 +421,6 @@ if (mapElement) {
     if (btnClearLocation) {
         btnClearLocation.addEventListener('click', clearUserPosition);
     }
-
 
 function getGambarRumahMakan(id) {
     const daftarGambar = {
@@ -647,7 +612,6 @@ function createPopup(feature, layer) {
 
             const matchPrice = filterPrice(info.harga_makanan, price);
 
-            // Filter Jarak Radius jika lokasi aktif
             let matchRadius = true;
             if (maxRadius !== null && coords) {
                 const jarak = hitungJarakMeter(userLocation.lat, userLocation.lng, coords[1], coords[0]);
@@ -660,11 +624,9 @@ function createPopup(feature, layer) {
             return matchSearch && matchArea && matchOperational && matchPrice && matchRadius;
         });
 
-        // Jika lokasi pengguna aktif, urutkan dari jarak paling dekat!
         if (userLocation) {
             filteredFeatures.sort((a, b) => (a.properties._jarakMeter || 0) - (b.properties._jarakMeter || 0));
         }
-
         if (resultLayer) map.removeLayer(resultLayer);
 
         resultLayer = L.geoJSON({
@@ -741,7 +703,6 @@ function createPopup(feature, layer) {
 
 async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
     try {
-        // Tunggu sampai seluruh batas wilayah selesai dimuat
         await batasWilayahSiap;
 
         const cfg = DATASET_CONFIG[kodeDataset] || DATASET_CONFIG.semua;
@@ -749,6 +710,9 @@ async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
         if (legendLabel) {
             legendLabel.textContent = cfg.label;
         }
+
+        map.removeLayer(layerKosKantor);
+        map.removeLayer(layerBuffer);
 
         if (kodeDataset === 'dekat200m') {
             layerKosKantor.addTo(map);
@@ -802,8 +766,6 @@ async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
 
             resultSection.appendChild(dropdown);
         }
-
-        // Tampilkan ulang hasil sesuai filter
         updateResults();
 
     } catch (err) {
@@ -822,10 +784,7 @@ async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
 
             const selectedRegion = this.textContent.trim();
 
-            // Zoom otomatis ke wilayah yang dipilih
             zoomToRegion(selectedRegion);
-
-            // Memperbarui hasil rumah makan
             updateResults();
         });
     });
@@ -836,14 +795,31 @@ async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
     setTimeout(() => map.invalidateSize(), 100);
 }
 
-
-/* daftar rumah makan */
-
 const tableCard = document.querySelector('.table-card');
 
 if (tableCard) {
-
     let daftarFeatures = [];
+
+    const batasTabelSiap = Promise.all([
+        fetch('data/batas_bjm.geojson'),
+        fetch('data/batas_bjb.geojson'),
+        fetch('data/martapura.geojson')
+    ])
+    .then(async responses => {
+        if (responses.some(r => !r.ok)) {
+            throw new Error('Gagal memuat file batas wilayah');
+        }
+        return Promise.all(responses.map(r => r.json()));
+    })
+    .then(([bjm, bjb, mtp]) => {
+        layerBanjarmasin = L.geoJSON(bjm);
+        layerBanjarbaru = L.geoJSON(bjb);
+        layerMartapura = L.geoJSON(mtp);
+    })
+    .catch(err => {
+        console.error('Gagal memuat batas tabel:', err);
+        return false;
+    });
 
     const searchListInput = document.getElementById('searchRestaurant');
     const regionFilterBtns = document.querySelectorAll('.region-filter-list button');
@@ -857,16 +833,21 @@ if (tableCard) {
     const emptyTableBox = document.querySelector('.empty-table');
     const tableElement = document.querySelector('.table-scroll table');
 
-    // Membuat tbody untuk menampilkan data
-    let tbody = tableElement.querySelector('tbody');
+    let tbody = null;
 
-    if (!tbody) {
-        tbody = document.createElement('tbody');
-        tableElement.appendChild(tbody);
+    if (!tableElement) {
+        console.error('Elemen tabel tidak ditemukan!');
+    } else {
+        tbody = tableElement.querySelector('tbody');
+
+        if (!tbody) {
+            tbody = document.createElement('tbody');
+            tableElement.appendChild(tbody);
+        }
     }
 
-    // Menampilkan data sesuai filter
     function renderTabelDaftar() {
+        if (!tbody) return;
 
         const keyword = searchListInput.value.trim().toLowerCase();
 
@@ -895,7 +876,8 @@ if (tableCard) {
             let matchHours = true;
 
             if (hoursVal === '23') {
-                matchHours = isOpenAfter23(p.jam_buka);
+                matchHours = isOpenAfter23(p.jam_buka) &&
+                            !isOpen24Hours(p.jam_buka);
             }
 
             if (hoursVal === '24') {
@@ -907,7 +889,6 @@ if (tableCard) {
             return matchSearch && matchReg && matchHours && matchPrice;
         });
 
-        // Pengurutan data
         hasil.sort((a, b) => {
 
             const pa = a.properties || {};
@@ -928,7 +909,6 @@ if (tableCard) {
             return (pa.jam_buka || '').localeCompare(pb.jam_buka || '');
         });
 
-        // Mengosongkan isi tabel sebelum menampilkan hasil baru
         tbody.innerHTML = '';
         tbody.style.fontFamily = 'inherit';
         tbody.style.fontSize = 'inherit';
@@ -991,7 +971,6 @@ if (tableCard) {
         }
     }
 
-    // Memuat dataset terbaru
     fetch('data/dataset_final.geojson')
         .then(res => {
             if (!res.ok) {
@@ -1013,10 +992,13 @@ if (tableCard) {
                 datasetStatus.style.color = '#166534';
             }
 
-            document.fonts.ready.then(() => {
+            renderTabelDaftar();
+
+            batasTabelSiap.then(() => {
                 renderTabelDaftar();
             });
         })
+
         .catch(err => {
 
             console.error('Gagal memuat daftar:', err);
@@ -1028,12 +1010,9 @@ if (tableCard) {
             tableCountSpan.textContent = 'Data gagal dimuat';
         });
 
-    // Event pencarian
     searchListInput.addEventListener('input', renderTabelDaftar);
 
-    // Event filter wilayah
     regionFilterBtns.forEach(btn => {
-
         btn.addEventListener('click', function () {
 
             regionFilterBtns.forEach(b => b.classList.remove('selected'));
@@ -1044,18 +1023,11 @@ if (tableCard) {
         });
     });
 
-    // Event filter jam operasional
     filterHoursSelect.addEventListener('change', renderTabelDaftar);
-
-    // Event filter harga
     filterPriceSelect.addEventListener('change', renderTabelDaftar);
-
-    // Event pengurutan
     sortSelect.addEventListener('change', renderTabelDaftar);
 
-    // Event reset filter
     resetBtn.addEventListener('click', () => {
-
         searchListInput.value = '';
         filterHoursSelect.value = '';
         filterPriceSelect.value = '';
