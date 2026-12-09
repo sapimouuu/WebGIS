@@ -10,7 +10,7 @@ const DATASET_CONFIG = {
 };
 
 function hitungJarakMeter(lat1, lon1, lat2, lon2) {
-    const R = 6371000; // Radius bumi dalam meter
+    const R = 6371000;
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
     const a =
