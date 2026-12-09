@@ -141,7 +141,7 @@ function getWarnaMarker(feature) {
 const mapElement = document.getElementById('map');
 
 if (mapElement) {
-    const map = L.map('map').setView([-3.38, 114.72], 10);
+    const map = L.map('map').setView([-3.38, 114.72], 11);
 
     const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -318,34 +318,26 @@ const layerControl = L.control.layers(
         "Titik Kos, Kampus, Kantor": layerKosKantor,
         "Radius Buffer 200m": layerBuffer
     },
-    {collapsed: false}
+    {collapsed: true}
 ).addTo(map);
 
-const controlContainer = layerControl.getContainer();
-const controlList = controlContainer.querySelector('.leaflet-control-layers-list');
+map.on('overlayadd', function (event) {
+    const layer = event.layer;
 
-const toggleLayerButton = L.DomUtil.create(
-    'button',
-    'layer-control-toggle',
-    controlContainer
-);
+    if (
+        layer === layerBanjarmasin ||
+        layer === layerBanjarbaru ||
+        layer === layerMartapura
+    ) {
+        const bounds = layer.getBounds();
 
-toggleLayerButton.type = 'button';
-toggleLayerButton.innerHTML = '&times;';
-toggleLayerButton.title = 'Tutup pilihan layer';
-
-L.DomEvent.disableClickPropagation(toggleLayerButton);
-
-L.DomEvent.on(toggleLayerButton, 'click', function (e) {
-    L.DomEvent.stop(e);
-
-    const isHidden = controlList.style.display === 'none';
-
-    controlList.style.display = isHidden ? '' : 'none';
-    toggleLayerButton.innerHTML = isHidden ? '&times;' : '☷';
-    toggleLayerButton.title = isHidden
-        ? 'Tutup pilihan layer'
-        : 'Buka pilihan layer';
+        if (bounds.isValid()) {
+            map.fitBounds(bounds, {
+                padding: [30, 30],
+                maxZoom: 14
+            });
+        }
+    }
 });
 
     const datasetSelect = document.getElementById('datasetSelect');

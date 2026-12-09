@@ -1647,23 +1647,3 @@ a {
     padding: 0 !important;
     border: none !important;
 }
-
-.layer-control-toggle {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    width: 23px;
-    height: 23px;
-    border: none;
-    border-radius: 4px;
-    background: #fce7f3;
-    color: #be185d;
-    font-size: 20px;
-    line-height: 20px;
-    cursor: pointer;
-    z-index: 1000;
-}
-
-.layer-control-toggle:hover {
-    background: #fbcfe8;
-}
