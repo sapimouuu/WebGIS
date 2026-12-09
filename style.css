@@ -1766,39 +1766,3 @@ a {
         margin-bottom: 6px;
     }
 }
-
-/* PERBAIKAN KONTROL LAYER DI HP */
-@media (max-width: 600px) {
-    .leaflet-control-layers {
-        border-radius: 10px !important;
-    }
-
-    /* Tombol buka layer */
-    .leaflet-control-layers-toggle {
-        width: 44px !important;
-        height: 44px !important;
-        background-size: 24px 24px !important;
-    }
-
-    /* Panel layer */
-    .leaflet-control-layers-expanded {
-        width: 220px;
-        max-height: 55vh;
-        overflow-y: auto;
-        padding: 10px 12px;
-    }
-
-    /* Tombol tutup panel */
-    .leaflet-control-layers-expanded .leaflet-control-layers-toggle {
-        display: block !important;
-        width: 30px !important;
-        height: 30px !important;
-        background-size: 18px 18px !important;
-        margin: 0 0 8px auto;
-    }
-
-    .leaflet-control-layers label {
-        padding: 7px 2px;
-        font-size: 12px;
-    }
-}
