@@ -145,7 +145,8 @@ if (mapElement) {
 
     const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    });
+    osm.addTo(map);
 
     let allFeatures = [];
     let resultLayer;
@@ -206,6 +207,29 @@ if (mapElement) {
             fillColor: '#f59e0b',
             fillOpacity: 0.10
         }
+    });
+
+    const layerBatasKalsel = L.geoJSON(null, {
+        style: {
+            color: '#D9468D',
+            weight: 2.5,
+            fillColor: '#F9A8D4',
+            fillOpacity: 0.25
+        }
+    });
+
+    fetch('data/batas_kalsel.geojson')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('File batas_kalsel.geojson tidak ditemukan');
+            }
+            return response.json();
+        })
+        .then(data => {
+            layerBatasKalsel.addData(data);
+        })
+        .catch(error => {
+            console.error('Gagal memuat poligon Kalsel:', error);
     });
 
     async function zoomToRegion(region) {
@@ -283,18 +307,46 @@ if (mapElement) {
         console.error('Gagal memuat batas wilayah:', err);
     });
 
-    L.control.layers(
-        {
-            "OpenStreetMap": osm
-        },
-        {
-            "Batas Kota Banjarmasin": layerBanjarmasin,
-            "Batas Kota Banjarbaru": layerBanjarbaru,
-            "Batas Kecamatan Martapura": layerMartapura,
-            "Titik Kos, Kampus, Kantor": layerKosKantor,
-            "Radius Buffer 200m": layerBuffer
-        }
-    ).addTo(map);
+const layerControl = L.control.layers(
+    {},
+    {
+        "OpenStreetMap": osm,
+        "Batas Kalimantan Selatan": layerBatasKalsel,
+        "Batas Kota Banjarmasin": layerBanjarmasin,
+        "Batas Kota Banjarbaru": layerBanjarbaru,
+        "Batas Kecamatan Martapura": layerMartapura,
+        "Titik Kos, Kampus, Kantor": layerKosKantor,
+        "Radius Buffer 200m": layerBuffer
+    },
+    {collapsed: false}
+).addTo(map);
+
+const controlContainer = layerControl.getContainer();
+const controlList = controlContainer.querySelector('.leaflet-control-layers-list');
+
+const toggleLayerButton = L.DomUtil.create(
+    'button',
+    'layer-control-toggle',
+    controlContainer
+);
+
+toggleLayerButton.type = 'button';
+toggleLayerButton.innerHTML = '&times;';
+toggleLayerButton.title = 'Tutup pilihan layer';
+
+L.DomEvent.disableClickPropagation(toggleLayerButton);
+
+L.DomEvent.on(toggleLayerButton, 'click', function (e) {
+    L.DomEvent.stop(e);
+
+    const isHidden = controlList.style.display === 'none';
+
+    controlList.style.display = isHidden ? '' : 'none';
+    toggleLayerButton.innerHTML = isHidden ? '&times;' : '☷';
+    toggleLayerButton.title = isHidden
+        ? 'Tutup pilihan layer'
+        : 'Buka pilihan layer';
+});
 
     const datasetSelect = document.getElementById('datasetSelect');
     const searchInput = document.getElementById('search');
@@ -671,35 +723,47 @@ function createPopup(feature, layer) {
             onEachFeature: createPopup
         }).addTo(map);
 
-        resultCount.textContent = `${filteredFeatures.length} lokasi`;
-        resultList.innerHTML = '';
+map.on('overlayadd', function (event) {
+    if (event.layer === layerBatasKalsel) {
+        const bounds = layerBatasKalsel.getBounds();
 
-        filteredFeatures.forEach((feature, index) => {
-            const item = document.createElement('button');
-            item.className = 'result-item';
-            const labelJarak = feature.properties._jarakMeter !== undefined
-                ? ` (${formatJarak(feature.properties._jarakMeter)})`
-                : '';
-            item.textContent = `${feature.properties.tempat || 'Tanpa Nama'}${labelJarak}`;
-            item.addEventListener('click', () => {
-                const layer = resultLayer.getLayers()[index];
-                map.setView(layer.getLatLng(), 16);
-                layer.openPopup();
+        if (bounds.isValid()) {
+            map.fitBounds(bounds, {
+                padding: [30, 30]
             });
-            resultList.appendChild(item);
-        });
-
-        if (filteredFeatures.length === 0) {
-            const message = document.createElement('p');
-            message.className = 'no-result';
-            message.style.padding = '8px';
-            message.style.fontSize = '11px';
-            message.textContent = userLocation
-                ? 'Tidak ada rumah makan dalam radius ini. Coba geser slider radius lebih besar.'
-                : 'Rumah makan tidak ditemukan.';
-            resultList.appendChild(message);
         }
     }
+});
+
+resultCount.textContent = `${filteredFeatures.length} lokasi`;
+resultList.innerHTML = '';
+
+filteredFeatures.forEach((feature, index) => {
+    const item = document.createElement('button');
+    item.className = 'result-item';
+    const labelJarak = feature.properties._jarakMeter !== undefined
+        ? ` (${formatJarak(feature.properties._jarakMeter)})`
+        : '';
+    item.textContent = `${feature.properties.tempat || 'Tanpa Nama'}${labelJarak}`;
+    item.addEventListener('click', () => {
+        const layer = resultLayer.getLayers()[index];
+        map.setView(layer.getLatLng(), 16);
+        layer.openPopup();
+    });
+    resultList.appendChild(item);
+});
+
+if (filteredFeatures.length === 0) {
+    const message = document.createElement('p');
+    message.className = 'no-result';
+    message.style.padding = '8px';
+    message.style.fontSize = '11px';
+    message.textContent = userLocation
+        ? 'Tidak ada rumah makan dalam radius ini. Coba geser slider radius lebih besar.'
+        : 'Rumah makan tidak ditemukan.';
+       resultList.appendChild(message);
+    }
+}
 
 async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
     try {
