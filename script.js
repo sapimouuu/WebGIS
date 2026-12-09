@@ -150,7 +150,7 @@ if (mapElement) {
 
     let allFeatures = [];
     let resultLayer;
-    let userLocation = null;
+    let userLocation = null; // { lat, lng }
     let userMarker = null;
     let userRadiusCircle = null;
     let userLocationLabel = 'Lokasi Anda Saat Ini';
@@ -318,7 +318,7 @@ const layerControl = L.control.layers(
         "Titik Kos, Kampus, Kantor": layerKosKantor,
         "Radius Buffer 200m": layerBuffer
     },
-    {collapsed: true}
+    {collapsed: true, autoZIndex: true}
 ).addTo(map);
 
 map.on('overlayadd', function (event) {

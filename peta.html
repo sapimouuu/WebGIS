@@ -126,11 +126,18 @@
             <div id="map"></div>
 
             <div class="map-legend">
-                <h4>Legenda</h4>
-                <p><span class="legend-dot-1"></span> Rumah makan di Banjarmasin</p>
-                <p><span class="legend-dot-3"></span> Rumah makan di Banjarbaru</p>
-                <p><span class="legend-dot-4"></span> Rumah makan di Martapura</p>
-                <p><span class="legend-dot-2"></span> Kampus, Kos, Kantor</p>
+                <button class="legend-toggle" type="button"
+                    onclick="this.parentElement.classList.toggle('legend-open')">
+                    <span>☷</span> Legenda
+                </button>
+
+                <div class="legend-content">
+                    <h4>Legenda</h4>
+                    <p><span class="legend-dot-1"></span> Rumah makan di Banjarmasin</p>
+                    <p><span class="legend-dot-3"></span> Rumah makan di Banjarbaru</p>
+                    <p><span class="legend-dot-4"></span> Rumah makan di Martapura</p>
+                    <p><span class="legend-dot-2"></span> Kampus, Kos, Kantor</p>
+                </div>
             </div>
         </main>
     </div>
