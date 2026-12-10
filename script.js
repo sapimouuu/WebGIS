@@ -578,6 +578,13 @@ function getGambarRumahMakan(id) {
 
 function createPopup(feature, layer) {
     const info = feature.properties || {};
+
+    layer.bindTooltip(info.tempat || 'Rumah Makan', {
+        direction: 'top',
+        offset: [0, -12],
+        opacity: 0.95,
+        className: 'tooltip-rumah-makan'
+    });
     const gambar = getGambarRumahMakan(info.id);
 
     const jarakInfo = info._jarakMeter !== undefined
@@ -622,8 +629,25 @@ function createPopup(feature, layer) {
                     : ''}
             </div>
         </div>
-    `, {
-        className: 'popup-rumah-makan'
+        `, {
+            className: 'popup-rumah-makan',
+            maxWidth: 320,
+            closeButton: true,
+            autoPan: true,
+            autoPanPadding: [30, 30],
+            keepInView: true
+        });
+
+    layer.on('popupopen', function () {
+        if (layer._icon) {
+            layer._icon.classList.add('marker-terpilih');
+        }
+    });
+
+    layer.on('popupclose', function () {
+        if (layer._icon) {
+            layer._icon.classList.remove('marker-terpilih');
+        }
     });
 }
 
@@ -683,7 +707,7 @@ function createPopup(feature, layer) {
                 const iconPin = L.divIcon({
                     className: '',
                     html: `
-                        <div style="
+                        <div class="geofood-marker-pin" style="
                             width: 26px;
                             height: 26px;
                             background: ${warna};

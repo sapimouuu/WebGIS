@@ -1815,3 +1815,34 @@ a {
         margin-bottom: 6px;
     }
 }
+
+/* INTERAKSI MARKER RUMAH MAKAN */
+.geofood-marker-pin {
+    transition: filter 0.2s ease;
+    cursor: pointer;
+}
+
+.leaflet-marker-icon:hover .geofood-marker-pin {
+    filter: brightness(1.2) drop-shadow(0 0 5px rgba(0, 0, 0, 0.4));
+}
+
+.leaflet-marker-icon.marker-terpilih .geofood-marker-pin {
+    filter: brightness(1.2) drop-shadow(0 0 7px rgba(0, 0, 0, 0.5));
+}
+
+/* TOOLTIP NAMA RUMAH MAKAN */
+.tooltip-rumah-makan {
+    background: #ffffff;
+    color: #263b53;
+    border: 1px solid #dce5ef;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+.tooltip-rumah-makan::before {
+    border-top-color: #ffffff;
+}
