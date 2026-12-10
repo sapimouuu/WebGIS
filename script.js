@@ -368,7 +368,7 @@ map.on('overlayadd', function (event) {
     function setUserPosition(lat, lng, labelPopup = 'Lokasi Anda Saat Ini') {
         userLocation = { lat, lng };
         userLocationLabel = labelPopup;
-        const radiusMeter = radiusSlider ? Number(radiusSlider.value) : 1000;
+        const radiusMeter = radiusSlider ? Number(radiusSlider.value) : 200;
 
         if (userMarker) map.removeLayer(userMarker);
         if (userRadiusCircle) map.removeLayer(userRadiusCircle);
@@ -578,13 +578,6 @@ function getGambarRumahMakan(id) {
 
 function createPopup(feature, layer) {
     const info = feature.properties || {};
-
-    layer.bindTooltip(info.tempat || 'Rumah Makan', {
-        direction: 'top',
-        offset: [0, -12],
-        opacity: 0.95,
-        className: 'tooltip-rumah-makan'
-    });
     const gambar = getGambarRumahMakan(info.id);
 
     const jarakInfo = info._jarakMeter !== undefined
@@ -629,25 +622,8 @@ function createPopup(feature, layer) {
                     : ''}
             </div>
         </div>
-        `, {
-            className: 'popup-rumah-makan',
-            maxWidth: 320,
-            closeButton: true,
-            autoPan: true,
-            autoPanPadding: [30, 30],
-            keepInView: true
-        });
-
-    layer.on('popupopen', function () {
-        if (layer._icon) {
-            layer._icon.classList.add('marker-terpilih');
-        }
-    });
-
-    layer.on('popupclose', function () {
-        if (layer._icon) {
-            layer._icon.classList.remove('marker-terpilih');
-        }
+    `, {
+        className: 'popup-rumah-makan'
     });
 }
 
@@ -707,7 +683,7 @@ function createPopup(feature, layer) {
                 const iconPin = L.divIcon({
                     className: '',
                     html: `
-                        <div class="geofood-marker-pin" style="
+                        <div style="
                             width: 26px;
                             height: 26px;
                             background: ${warna};
@@ -871,7 +847,6 @@ async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
     operationalFilter.addEventListener('change', updateResults);
     priceFilter.addEventListener('change', updateResults);
 
-    // TOGGLE SIDEBAR PETA
     const toggleSidebar = document.getElementById('toggleSidebar');
     const containerPeta = document.querySelector('.container');
 
