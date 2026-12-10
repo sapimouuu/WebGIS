@@ -847,6 +847,30 @@ async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
     operationalFilter.addEventListener('change', updateResults);
     priceFilter.addEventListener('change', updateResults);
 
+    // TOGGLE SIDEBAR PETA
+    const toggleSidebar = document.getElementById('toggleSidebar');
+    const containerPeta = document.querySelector('.container');
+
+    if (toggleSidebar && containerPeta) {
+        toggleSidebar.addEventListener('click', function () {
+            containerPeta.classList.toggle('sidebar-collapsed');
+
+            const sidebarTertutup =
+                containerPeta.classList.contains('sidebar-collapsed');
+
+            this.innerHTML = sidebarTertutup ? '&gt;' : '&lt;';
+
+            this.setAttribute(
+                'aria-label',
+                sidebarTertutup ? 'Tampilkan sidebar' : 'Sembunyikan sidebar'
+            );
+
+            setTimeout(() => {
+                map.invalidateSize();
+            }, 350);
+        });
+    }
+
     muatDatasetPeta('semua', true);
     setTimeout(() => map.invalidateSize(), 100);
 }
