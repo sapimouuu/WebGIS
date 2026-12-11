@@ -23,3 +23,28 @@ if (searchForm) {
         window.location.href = 'peta.html?' + params.toString();
     });
 }
+
+/* DARK MODE GEOFOOD */
+const tombolTema = document.querySelectorAll('.theme-toggle');
+
+function aturTema(mode) {
+    document.body.classList.toggle('dark-mode', mode === 'dark');
+    localStorage.setItem('geofood-theme', mode);
+
+    tombolTema.forEach(tombol => {
+        tombol.textContent = mode === 'dark' ? '☀️' : '🌙';
+        tombol.setAttribute(
+            'aria-label',
+            mode === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'
+        );
+    });
+}
+
+aturTema(localStorage.getItem('geofood-theme') || 'light');
+
+tombolTema.forEach(tombol => {
+    tombol.addEventListener('click', () => {
+        const modeGelap = document.body.classList.contains('dark-mode');
+        aturTema(modeGelap ? 'light' : 'dark');
+    });
+});

@@ -874,6 +874,32 @@ async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
     setTimeout(() => map.invalidateSize(), 100);
 }
 
+const tombolTema = document.querySelectorAll('.theme-toggle');
+
+function aturTema(mode) {
+    document.body.classList.toggle('dark-mode', mode === 'dark');
+    localStorage.setItem('geofood-theme', mode);
+
+    tombolTema.forEach(tombol => {
+        tombol.textContent = mode === 'dark' ? '☀️' : '🌙';
+        tombol.setAttribute(
+            'aria-label',
+            mode === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'
+        );
+    });
+}
+
+// Terapkan tema yang tersimpan
+aturTema(localStorage.getItem('geofood-theme') || 'light');
+
+// Tombol pergantian tema
+tombolTema.forEach(tombol => {
+    tombol.addEventListener('click', () => {
+        const modeGelap = document.body.classList.contains('dark-mode');
+        aturTema(modeGelap ? 'light' : 'dark');
+    });
+});
+
 const tableCard = document.querySelector('.table-card');
 
 if (tableCard) {
