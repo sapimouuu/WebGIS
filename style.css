@@ -1,4 +1,6 @@
-/* PETA.HTML */
+/* =================================
+   PETA.HTML
+================================= */
 * {
     margin: 0;
     padding: 0;
@@ -74,6 +76,7 @@ body {
 
 /* MAIN LAYOUT (DESKTOP) */
 .container {
+    position: relative;
     display: grid;
     grid-template-columns: 290px 1fr;
     grid-template-rows: auto 1fr;
@@ -83,14 +86,10 @@ body {
     height: calc(100vh - 72px);
     padding: 20px;
     gap: 15px 20px;
-}
-
-/* TOGGLE SIDEBAR */
-.container {
-    position: relative;
     transition: grid-template-columns 0.3s ease;
 }
 
+/* TOGGLE SIDEBAR */
 .sidebar-toggle {
     position: absolute;
     z-index: 1000;
@@ -106,7 +105,7 @@ body {
     font-size: 20px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 2px 2px 6px rgba(0,0,0,0.12);
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.12);
     transition: left 0.3s ease;
 }
 
@@ -302,12 +301,14 @@ body {
 .map-legend {
     position: absolute;
     z-index: 500;
-    bottom: 20px;
-    right: 20px;
-    background: #ffffff;
-    padding: 14px 17px;
-    border-radius: 10px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    bottom: 22px;
+    right: 10px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
 }
 
 .map-legend h4 {
@@ -349,6 +350,13 @@ body {
     width: 9px;
     height: 9px;
     background: #eab308;
+    border-radius: 50%;
+}
+
+.legend-dot-5 {
+    width: 9px;
+    height: 9px;
+    background: #ef4444;
     border-radius: 50%;
 }
 
@@ -397,13 +405,9 @@ body {
     }
 }
 
-/* BERANDA.HTML */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
+/* =================================
+   BERANDA.HTML
+================================= */
 body {
     font-family: Arial, Helvetica, sans-serif;
     color: #17263d;
@@ -433,14 +437,22 @@ a {
 }
 
 .brand-icon {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
+    overflow: hidden;
     background: transparent;
     color: white;
-    border-radius: 0;
     font-size: 22px;
+}
+
+.brand-icon img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    display: block;
 }
 
 .brand-text h3 {
@@ -481,7 +493,6 @@ a {
     transition: width 0.25s ease;
 }
 
-/* MENU HALAMAN AKTIF */
 .nav-menu a:hover,
 .nav-menu a.active {
     color: #315f9d;
@@ -874,7 +885,7 @@ a {
     font-size: 10px;
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE BERANDA */
 @media (max-width: 900px) {
     .hero-section {
         grid-template-columns: 1fr 0.85fr;
@@ -943,10 +954,9 @@ a {
     }
 }
 
-
-/* DAFTAR RUMAH MAKAN */
-
-/* PAGE HEADER */
+/* =================================
+   DAFTAR RUMAH MAKAN
+================================= */
 .page-header {
     min-height: 137px;
     padding: 27px 3%;
@@ -1000,7 +1010,6 @@ a {
     background: #e9b42c;
 }
 
-/* MAIN LAYOUT */
 .list-container {
     min-height: calc(100vh - 66px - 137px - 41px);
     padding: 21px 1.3%;
@@ -1011,7 +1020,6 @@ a {
     background: #f7f9fc;
 }
 
-/* FILTER SIDEBAR */
 .list-sidebar {
     padding: 14px;
     border: 1px solid #d8e0e9;
@@ -1050,7 +1058,6 @@ a {
     box-shadow: 0 0 0 2px #eaf1fc;
 }
 
-/* REGION FILTER */
 .region-filter-list {
     display: flex;
     flex-wrap: wrap;
@@ -1079,7 +1086,6 @@ a {
     border-color: #315f9d;
 }
 
-/* RESET FILTER */
 .reset-filter {
     padding: 0;
     border: none;
@@ -1093,7 +1099,6 @@ a {
     text-decoration: underline;
 }
 
-/* TABLE CONTENT */
 .restaurant-content {
     min-width: 0;
 }
@@ -1115,7 +1120,6 @@ a {
     font-size: 10px;
 }
 
-/* TABLE CARD */
 .table-card {
     min-height: 265px;
     overflow: hidden;
@@ -1135,7 +1139,6 @@ a {
     font-family: inherit;
 }
 
-/* FONT TABEL DAFTAR RUMAH MAKAN */
 .table-scroll table,
 .table-scroll table thead,
 .table-scroll table tbody,
@@ -1151,14 +1154,6 @@ a {
     vertical-align: top;
 }
 
-.table-scroll table th {
-    font-family: 'Segoe UI', Arial, sans-serif !important;
-}
-
-.table-scroll table td {
-    font-family: inherit;
-}
-
 .table-scroll th {
     height: 32px;
     padding: 0 10px;
@@ -1172,7 +1167,6 @@ a {
     white-space: nowrap;
 }
 
-/* EMPTY STATE */
 .empty-table {
     min-height: 232px;
     padding: 39px 20px;
@@ -1221,7 +1215,6 @@ a {
     font-size: 10px;
 }
 
-/* DAFTAR RESPONSIVE */
 @media (max-width: 700px) {
     .page-header {
         padding: 23px 5%;
@@ -1251,10 +1244,9 @@ a {
     }
 }
 
-
-/* TENTANG PROJECT */
-
-/* PAGE HEADER */
+/* =================================
+   TENTANG PROJECT
+================================= */
 .about-header {
     min-height: 110px;
     padding: 22px 3%;
@@ -1284,7 +1276,6 @@ a {
     line-height: 1.6;
 }
 
-/* MAIN CONTAINER */
 .about-container {
     width: min(100% - 40px, 820px);
     margin: 0 auto;
@@ -1294,7 +1285,6 @@ a {
     gap: 13px;
 }
 
-/* CONTENT CARD */
 .about-card {
     padding: 17px;
     border: 1px solid #d8e2ef;
@@ -1332,7 +1322,6 @@ a {
     line-height: 1.7;
 }
 
-/* COVERAGE GRID */
 .coverage-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1361,7 +1350,6 @@ a {
     font-size: 9px;
 }
 
-/* METHOD GRID */
 .method-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1404,12 +1392,10 @@ a {
     line-height: 1.5;
 }
 
-/* SOURCE NOTE */
 .about-card .source-note {
     margin-top: 10px;
 }
 
-/* LIMITATION CARD */
 .limitation-card {
     border-color: #f0d36f;
     background: #fffbed;
@@ -1443,7 +1429,6 @@ a {
     line-height: 1.6;
 }
 
-/* RESPONSIVE */
 @media (max-width: 600px) {
     .about-header {
         padding: 22px 5%;
@@ -1473,52 +1458,9 @@ a {
     }
 }
 
-.brand-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-}
-
-.brand-icon img {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-    display: block;
-}
-
-
-/* DAFTAR HASIL PENCARIAN PETA */
-.result-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.result-item {
-    width: 100%;
-    padding: 11px 12px;
-    border: 1px solid #e1e8f0;
-    border-radius: 9px;
-    background: #ffffff;
-    color: #354a61;
-    font-family: inherit;
-    font-size: 11px;
-    text-align: left;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.result-item:hover {
-    border-color: #5285bb;
-    background: #f1f6fc;
-    color: #2864a5;
-}
-
-
-/* DROPDOWN HASIL PENCARIAN */
+/* =================================
+   DROPDOWN HASIL PENCARIAN PETA
+================================= */
 .result-dropdown {
     margin-top: 10px;
     border: 1px solid #e1e8f0;
@@ -1582,17 +1524,21 @@ a {
     color: #2864a5;
 }
 
-/* POPUP KHUSUS RUMAH MAKAN */
+/* =================================
+   POPUP & MARKER RUMAH MAKAN
+================================= */
 .leaflet-popup.popup-rumah-makan .leaflet-popup-content-wrapper {
     padding: 0 !important;
     border-radius: 16px !important;
-    overflow: hidden;
+    overflow: hidden !important;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18) !important;
 }
 
 .leaflet-popup.popup-rumah-makan .leaflet-popup-content {
+    width: 320px !important;
+    max-width: 320px !important;
     margin: 0 !important;
-    width: 280px !important;
+    padding: 0 !important;
 }
 
 .leaflet-popup.popup-rumah-makan .leaflet-popup-close-button {
@@ -1612,12 +1558,20 @@ a {
     z-index: 1000;
 }
 
-.popup-gambar {
-    display: block;
+.leaflet-popup.popup-rumah-makan .popup-card {
     width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.leaflet-popup.popup-rumah-makan .popup-gambar {
+    display: block;
+    width: 100% !important;
     height: 160px;
     object-fit: cover;
-    margin: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
 }
 
 .popup-body {
@@ -1667,49 +1621,14 @@ a {
     text-decoration: underline;
 }
 
-/* FIX FOTO FULL WIDTH POPUP RUMAH MAKAN */
-.leaflet-popup.popup-rumah-makan .leaflet-popup-content-wrapper {
-    padding: 0 !important;
-    overflow: hidden !important;
-    border-radius: 16px !important;
-}
-
-.leaflet-popup.popup-rumah-makan .leaflet-popup-content {
-    width: 320px !important;
-    max-width: 320px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-.leaflet-popup.popup-rumah-makan .popup-card {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-}
-
-.leaflet-popup.popup-rumah-makan .popup-gambar {
-    display: block;
-    width: 100% !important;
-    height: 160px;
-    object-fit: cover;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-}
-
-/* Ukuran popup rumah makan di HP */
 @media (max-width: 600px) {
     .leaflet-popup.popup-rumah-makan .leaflet-popup-content-wrapper {
         max-width: 230px !important;
-        padding: 0 !important;
-        overflow: hidden !important;
     }
 
     .leaflet-popup.popup-rumah-makan .leaflet-popup-content {
         width: 230px !important;
         max-width: 230px !important;
-        margin: 0 !important;
-        padding: 0 !important;
     }
 
     .leaflet-popup.popup-rumah-makan .popup-card {
@@ -1717,10 +1636,7 @@ a {
     }
 
     .leaflet-popup.popup-rumah-makan .popup-gambar {
-        width: 100% !important;
         height: 100px !important;
-        object-fit: cover;
-        display: block;
     }
 
     .popup-body {
@@ -1741,10 +1657,7 @@ a {
         font-size: 11px;
         line-height: 1.4;
     }
-}
 
-/* Memperbesar area tombol layer agar mudah disentuh di HP */
-@media (max-width: 600px) {
     .leaflet-control-layers-toggle {
         width: 44px;
         height: 44px;
@@ -1767,56 +1680,6 @@ a {
     }
 }
 
-/* TOMBOL LEGENDA */
-.legend-toggle {
-    display: none;
-    border: none;
-    background: #ffffff;
-    color: #315f9d;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-/* LEGENDA KHUSUS HP */
-@media (max-width: 600px) {
-    .map-legend {
-        bottom: 12px;
-        right: 12px;
-        padding: 0;
-        border-radius: 9px;
-        overflow: hidden;
-    }
-
-    .legend-toggle {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        padding: 11px 14px;
-    }
-
-    .legend-content {
-        display: none;
-        padding: 0 12px 12px;
-    }
-
-    .map-legend.legend-open .legend-content {
-        display: block;
-    }
-
-    .legend-content h4 {
-        margin-bottom: 8px;
-        font-size: 12px;
-    }
-
-    .legend-content p {
-        font-size: 10px;
-        margin-bottom: 6px;
-    }
-}
-
-/* INTERAKSI MARKER RUMAH MAKAN */
 .geofood-marker-pin {
     transition: filter 0.2s ease;
     cursor: pointer;
@@ -1830,7 +1693,6 @@ a {
     filter: brightness(1.2) drop-shadow(0 0 7px rgba(0, 0, 0, 0.5));
 }
 
-/* TOOLTIP NAMA RUMAH MAKAN */
 .tooltip-rumah-makan {
     background: #ffffff;
     color: #263b53;
@@ -1847,314 +1709,58 @@ a {
     border-top-color: #ffffff;
 }
 
-
-/* =========================
-   DARK MODE GEOFOOD
-========================= */
-
-body.dark-mode {
-    background: #111827;
-    color: #e5e7eb;
-}
-
-/* Navbar */
-body.dark-mode .topbar,
-body.dark-mode .navbar {
-    background: #1f2937;
-    border-color: #374151;
-}
-
-body.dark-mode .brand h2,
-body.dark-mode .brand-text h3,
-body.dark-mode .nav-menu a,
-body.dark-mode .navbar a {
-    color: #e5e7eb;
-}
-
-body.dark-mode .brand p,
-body.dark-mode .brand-text p {
-    color: #9ca3af;
-}
-
-/* Beranda */
-body.dark-mode .hero-content h1,
-body.dark-mode .section-heading h2,
-body.dark-mode .study-card h3,
-body.dark-mode .feature-card h3 {
-    color: #f3f4f6;
-}
-
-body.dark-mode .hero-description,
-body.dark-mode .section-heading p,
-body.dark-mode .feature-card p {
-    color: #cbd5e1;
-}
-
-body.dark-mode .search-panel,
-body.dark-mode .study-card,
-body.dark-mode .feature-card,
-body.dark-mode .about-card,
-body.dark-mode .list-sidebar,
-body.dark-mode .table-card {
-    background: #1f2937;
-    border-color: #374151;
-}
-
-body.dark-mode .study-section,
-body.dark-mode .footer,
-body.dark-mode .list-container {
-    background: #111827;
-    border-color: #374151;
-}
-
-body.dark-mode .region-option,
-body.dark-mode .btn-secondary {
-    background: #273449;
-    border-color: #4b5563;
-    color: #e5e7eb;
-}
-
-body.dark-mode .region-option strong,
-body.dark-mode .search-panel label {
-    color: #e5e7eb;
-}
-
-/* Header halaman daftar dan tentang */
-body.dark-mode .page-header,
-body.dark-mode .about-header {
-    background: #1e293b;
-    border-color: #374151;
-}
-
-body.dark-mode .page-header h1,
-body.dark-mode .about-header h1 {
-    color: #f3f4f6;
-}
-
-body.dark-mode .page-header p,
-body.dark-mode .about-header p,
-body.dark-mode .about-card > p {
-    color: #cbd5e1;
-}
-
-/* Kartu dan konten */
-body.dark-mode .coverage-item,
-body.dark-mode .method-item {
-    background: #273449;
-    border-color: #4b5563;
-}
-
-body.dark-mode .coverage-item strong,
-body.dark-mode .method-item h3,
-body.dark-mode .about-card-heading h2 {
-    color: #e5e7eb;
-}
-
-body.dark-mode .coverage-item span,
-body.dark-mode .method-item p {
-    color: #9ca3af;
-}
-
-/* Sidebar peta dan heading peta */
-body.dark-mode .sidebar,
-body.dark-mode .map-heading,
-body.dark-mode .map-legend {
-    background: #1f2937;
-    border-color: #374151;
-}
-
-body.dark-mode .sidebar-header h3,
-body.dark-mode .filter-group label,
-body.dark-mode .result-header h4,
-body.dark-mode .map-heading h2,
-body.dark-mode .map-legend h4 {
-    color: #e5e7eb;
-}
-
-body.dark-mode .sidebar-header p,
-body.dark-mode .map-heading p,
-body.dark-mode .map-legend p {
-    color: #9ca3af;
-}
-
-/* Input dan dropdown */
-body.dark-mode input,
-body.dark-mode select,
-body.dark-mode textarea,
-body.dark-mode .filter-group input,
-body.dark-mode .filter-group select,
-body.dark-mode .list-filter-group input,
-body.dark-mode .list-filter-group select {
-    background: #273449;
-    border-color: #4b5563;
-    color: #f3f4f6;
-}
-
-body.dark-mode input::placeholder {
-    color: #9ca3af;
-}
-
-/* Tombol filter dan hasil pencarian */
-body.dark-mode .region-list button,
-body.dark-mode .region-filter-list button {
-    background: #273449;
-    border-color: #4b5563;
-    color: #d1d5db;
-}
-
-body.dark-mode .region-list button.active,
-body.dark-mode .region-filter-list button.selected {
-    background: #315f9d;
-    border-color: #315f9d;
-    color: #ffffff;
-}
-
-body.dark-mode .result-section,
-body.dark-mode .result-list,
-body.dark-mode .table-scroll th {
-    border-color: #374151;
-}
-
-body.dark-mode .empty-result,
-body.dark-mode .result-item,
-body.dark-mode .result-dropdown {
-    background: #273449;
-    border-color: #374151;
-    color: #d1d5db;
-}
-
-body.dark-mode .result-dropdown summary {
-    color: #93c5fd;
-}
-
-/* Tabel */
-body.dark-mode .table-heading h3,
-body.dark-mode .table-scroll th {
-    color: #cbd5e1;
-}
-
-body.dark-mode .table-scroll th {
-    background: #273449;
-    border-color: #4b5563;
-}
-
-body.dark-mode .table-scroll td {
-    color: #e5e7eb;
-    border-color: #374151;
-}
-
-body.dark-mode .empty-table h3 {
-    color: #f3f4f6;
-}
-
-body.dark-mode .empty-table > p {
-    color: #9ca3af;
-}
-
-/* Footer dan teks umum */
-body.dark-mode .footer p,
-body.dark-mode .table-heading span {
-    color: #9ca3af;
-}
-
-/* Sidebar toggle */
-body.dark-mode .sidebar-toggle,
-body.dark-mode .legend-toggle {
-    background: #273449;
-    border-color: #4b5563;
-    color: #93c5fd;
-}
-
-/* Hasil popup peta */
-body.dark-mode .leaflet-popup-content-wrapper,
-body.dark-mode .leaflet-popup-content {
-    background: #1f2937;
-    color: #e5e7eb;
-}
-
-body.dark-mode .popup-body {
-    color: #e5e7eb;
-}
-
-body.dark-mode .popup-nama {
-    color: #f9fafb;
-}
-
-body.dark-mode .popup-alamat {
-    color: #cbd5e1;
-}
-
-body.dark-mode .tooltip-rumah-makan {
-    background: #1f2937;
-    color: #e5e7eb;
-    border-color: #4b5563;
-}
-
-body.dark-mode .tooltip-rumah-makan::before {
-    border-top-color: #1f2937;
-}
-
-/* Tombol ganti tema */
-.theme-toggle {
-    padding: 8px 12px;
-    border: 1px solid #d5dce5;
-    border-radius: 20px;
-    background: #ffffff;
-    color: #315f9d;
-    font-size: 13px;
+/* =================================
+   TOMBOL & ISI LEGENDA
+================================= */
+.legend-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    padding: 7px 11px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
 }
 
-.theme-toggle:hover {
-    background: #eaf1fc;
+.map-legend .legend-content {
+    display: none;
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: 12px;
 }
 
-body.dark-mode .theme-toggle {
-    background: #273449;
-    border-color: #4b5563;
-    color: #facc15;
+.map-legend.legend-open .legend-content {
+    display: block;
 }
 
-body.dark-mode .theme-toggle:hover {
-    background: #374151;
+@media (max-width: 600px) {
+    .map-legend {
+        bottom: 22px;
+        right: 10px;
+    }
+
+    .legend-toggle {
+        padding: 9px 12px;
+    }
+
+    .legend-content h4 {
+        margin-bottom: 8px;
+        font-size: 12px;
+    }
+
+    .legend-content p {
+        font-size: 10px;
+        margin-bottom: 6px;
+    }
 }
 
-/* Peringatan tetap mudah dibaca */
-body.dark-mode .data-notice,
-body.dark-mode .limitation-card {
-    background: #3b3422;
-    border-color: #806b35;
-}
-
-body.dark-mode .data-notice p,
-body.dark-mode .limitation-card li {
-    color: #f3dfaa;
-}
-
-/* DARK MODE - FILTER LOKASI */
-.dark-mode .location-filter {
-    background: #263447 !important;
-    border: 1px solid #3b4b60 !important;
-}
-
-.dark-mode .location-filter label {
-    color: #e2e8f0;
-}
-
-.dark-mode .location-filter p {
-    color: #aab8ca !important;
-}
-
-.dark-mode .location-filter #radiusValue {
-    color: #60a5fa !important;
-}
-
-.dark-mode .location-filter #btnClearLocation {
-    background: #3b4b60 !important;
-    color: #e2e8f0 !important;
-}
-
-/* FILTER JARAK LOKASI */
+/* =================================
+   FILTER JARAK LOKASI
+================================= */
 .location-filter {
     background: #f8fafc;
     padding: 10px;
@@ -2226,7 +1832,270 @@ body.dark-mode .limitation-card li {
     line-height: 1.3;
 }
 
-/* DARK MODE */
+/* =================================
+   TOMBOL TEMA & DARK MODE GEOFOOD
+================================= */
+.theme-toggle {
+    padding: 8px 12px;
+    border: 1px solid #d5dce5;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #315f9d;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    background: #eaf1fc;
+}
+
+body.dark-mode {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+body.dark-mode .topbar,
+body.dark-mode .navbar {
+    background: #1f2937;
+    border-color: #374151;
+}
+
+body.dark-mode .brand h2,
+body.dark-mode .brand-text h3,
+body.dark-mode .nav-menu a,
+body.dark-mode .navbar a {
+    color: #e5e7eb;
+}
+
+body.dark-mode .brand p,
+body.dark-mode .brand-text p {
+    color: #9ca3af;
+}
+
+body.dark-mode .hero-content h1,
+body.dark-mode .section-heading h2,
+body.dark-mode .study-card h3,
+body.dark-mode .feature-card h3 {
+    color: #f3f4f6;
+}
+
+body.dark-mode .hero-description,
+body.dark-mode .section-heading p,
+body.dark-mode .feature-card p {
+    color: #cbd5e1;
+}
+
+body.dark-mode .search-panel,
+body.dark-mode .study-card,
+body.dark-mode .feature-card,
+body.dark-mode .about-card,
+body.dark-mode .list-sidebar,
+body.dark-mode .table-card {
+    background: #1f2937;
+    border-color: #374151;
+}
+
+body.dark-mode .study-section,
+body.dark-mode .footer,
+body.dark-mode .list-container {
+    background: #111827;
+    border-color: #374151;
+}
+
+body.dark-mode .region-option,
+body.dark-mode .btn-secondary {
+    background: #273449;
+    border-color: #4b5563;
+    color: #e5e7eb;
+}
+
+body.dark-mode .region-option strong,
+body.dark-mode .search-panel label {
+    color: #e5e7eb;
+}
+
+body.dark-mode .page-header,
+body.dark-mode .about-header {
+    background: #1e293b;
+    border-color: #374151;
+}
+
+body.dark-mode .page-header h1,
+body.dark-mode .about-header h1 {
+    color: #f3f4f6;
+}
+
+body.dark-mode .page-header p,
+body.dark-mode .about-header p,
+body.dark-mode .about-card > p {
+    color: #cbd5e1;
+}
+
+body.dark-mode .coverage-item,
+body.dark-mode .method-item {
+    background: #273449;
+    border-color: #4b5563;
+}
+
+body.dark-mode .coverage-item strong,
+body.dark-mode .method-item h3,
+body.dark-mode .about-card-heading h2 {
+    color: #e5e7eb;
+}
+
+body.dark-mode .coverage-item span,
+body.dark-mode .method-item p {
+    color: #9ca3af;
+}
+
+body.dark-mode .sidebar,
+body.dark-mode .map-heading {
+    background: #1f2937;
+    border-color: #374151;
+}
+
+body.dark-mode .sidebar-header h3,
+body.dark-mode .filter-group label,
+body.dark-mode .result-header h4,
+body.dark-mode .map-heading h2,
+body.dark-mode .map-legend h4 {
+    color: #e5e7eb;
+}
+
+body.dark-mode .sidebar-header p,
+body.dark-mode .map-heading p,
+body.dark-mode .map-legend p {
+    color: #9ca3af;
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea,
+body.dark-mode .filter-group input,
+body.dark-mode .filter-group select,
+body.dark-mode .list-filter-group input,
+body.dark-mode .list-filter-group select {
+    background: #273449;
+    border-color: #4b5563;
+    color: #f3f4f6;
+}
+
+body.dark-mode input::placeholder {
+    color: #9ca3af;
+}
+
+body.dark-mode .region-list button,
+body.dark-mode .region-filter-list button {
+    background: #273449;
+    border-color: #4b5563;
+    color: #d1d5db;
+}
+
+body.dark-mode .region-list button.active,
+body.dark-mode .region-filter-list button.selected {
+    background: #315f9d;
+    border-color: #315f9d;
+    color: #ffffff;
+}
+
+body.dark-mode .result-section,
+body.dark-mode .result-list,
+body.dark-mode .table-scroll th {
+    border-color: #374151;
+}
+
+body.dark-mode .empty-result,
+body.dark-mode .result-item,
+body.dark-mode .result-dropdown {
+    background: #273449;
+    border-color: #374151;
+    color: #d1d5db;
+}
+
+body.dark-mode .result-dropdown summary {
+    color: #93c5fd;
+}
+
+body.dark-mode .table-heading h3,
+body.dark-mode .table-scroll th {
+    color: #cbd5e1;
+}
+
+body.dark-mode .table-scroll th {
+    background: #273449;
+    border-color: #4b5563;
+}
+
+body.dark-mode .table-scroll td {
+    color: #e5e7eb;
+    border-color: #374151;
+}
+
+body.dark-mode .empty-table h3 {
+    color: #f3f4f6;
+}
+
+body.dark-mode .empty-table > p,
+body.dark-mode .footer p,
+body.dark-mode .table-heading span {
+    color: #9ca3af;
+}
+
+body.dark-mode .sidebar-toggle {
+    background: #273449;
+    border-color: #4b5563;
+    color: #93c5fd;
+}
+
+body.dark-mode .leaflet-popup-content-wrapper,
+body.dark-mode .leaflet-popup-content {
+    background: #1f2937;
+    color: #e5e7eb;
+}
+
+body.dark-mode .popup-body {
+    color: #e5e7eb;
+}
+
+body.dark-mode .popup-nama {
+    color: #f9fafb;
+}
+
+body.dark-mode .popup-alamat {
+    color: #cbd5e1;
+}
+
+body.dark-mode .tooltip-rumah-makan {
+    background: #1f2937;
+    color: #e5e7eb;
+    border-color: #4b5563;
+}
+
+body.dark-mode .tooltip-rumah-makan::before {
+    border-top-color: #1f2937;
+}
+
+body.dark-mode .theme-toggle {
+    background: #273449;
+    border-color: #4b5563;
+    color: #facc15;
+}
+
+body.dark-mode .theme-toggle:hover {
+    background: #374151;
+}
+
+body.dark-mode .data-notice,
+body.dark-mode .limitation-card {
+    background: #3b3422;
+    border-color: #806b35;
+}
+
+body.dark-mode .data-notice p,
+body.dark-mode .limitation-card li {
+    color: #f3dfaa;
+}
+
 .dark-mode .location-filter {
     background: #263447;
     border-color: #3b4b60;
@@ -2248,4 +2117,114 @@ body.dark-mode .limitation-card li {
 .dark-mode #btnClearLocation {
     background: #3b4b60;
     color: #e2e8f0;
+}
+
+/* =================================
+   MODERN MAP CONTROLS - GEOFOOD
+================================= */
+.leaflet-control-zoom {
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.55) !important;
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.75) !important;
+}
+
+.leaflet-control-zoom a {
+    width: 38px !important;
+    height: 38px !important;
+    line-height: 38px !important;
+    font-size: 21px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.45) !important;
+    transition: all 0.2s ease;
+}
+
+.leaflet-control-zoom a:last-child {
+    border-bottom: none !important;
+}
+
+.leaflet-control-layers {
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+.leaflet-control-layers-toggle {
+    width: 40px !important;
+    height: 40px !important;
+    background-size: 22px 22px !important;
+}
+
+.leaflet-control-layers-expanded {
+    padding: 12px 14px !important;
+    color: #334155;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.sidebar-toggle {
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: 10px !important;
+    background: #2563eb !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
+    transition: all 0.25s ease;
+}
+
+.sidebar-toggle:hover {
+    background: #1d4ed8 !important;
+    transform: scale(1.06);
+}
+
+/* Efek Liquid Glass (Light Mode) */
+.legend-toggle,
+.leaflet-control-layers,
+.map-legend .legend-content {
+    background: rgba(255, 255, 255, 0.58) !important;
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.75) !important;
+}
+
+/* Efek Liquid Glass (Dark Mode) */
+.dark-mode .leaflet-control-zoom,
+.dark-mode .legend-toggle,
+.dark-mode .leaflet-control-layers,
+.dark-mode .map-legend .legend-content {
+    background: rgba(30, 41, 59, 0.58) !important;
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #e2e8f0 !important;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+.dark-mode .leaflet-control-zoom a {
+    color: #e2e8f0 !important;
+    border-bottom-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.dark-mode .leaflet-control-layers-expanded {
+    color: #e2e8f0 !important;
+}
+
+/* Hover State */
+.leaflet-control-zoom a:hover,
+.legend-toggle:hover,
+.dark-mode .leaflet-control-zoom a:hover,
+.dark-mode .legend-toggle:hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
 }
