@@ -96,17 +96,45 @@ body {
     left: 310px;
     top: 50%;
     transform: translateY(-50%);
-    width: 28px;
-    height: 48px;
+    width: 26px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    outline: 0;
     border: 1px solid #e1e8f0;
-    border-radius: 0 8px 8px 0;
-    background: white;
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+    background: #ffffff;
     color: #2864a5;
-    font-size: 20px;
-    font-weight: bold;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
     cursor: pointer;
-    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.12);
-    transition: left 0.3s ease;
+    box-shadow: 3px 2px 10px rgba(0, 0, 0, 0.12);
+    transition: left 0.3s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+    transform: translateY(-50%) scale(1.05);
+}
+
+/* Dark Mode untuk tombol sidebar */
+body.dark-mode .sidebar-toggle {
+    background: #1f2937;
+    border-color: #374151;
+    color: #93c5fd;
+    box-shadow: 3px 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode .sidebar-toggle:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
 }
 
 .sidebar-toggle:hover {
@@ -136,9 +164,14 @@ body {
     background: #ffffff;
     border: 1px solid #e7edf4;
     border-radius: 15px;
-    padding: 22px;
+    padding: 16px 18px;
     overflow-y: auto;
+    scrollbar-width: none;
     box-shadow: 0 3px 12px rgba(35, 61, 90, 0.04);
+}
+
+.sidebar::-webkit-scrollbar {
+    display: none;
 }
 
 .sidebar-header {
@@ -2041,12 +2074,6 @@ body.dark-mode .table-heading span {
     color: #9ca3af;
 }
 
-body.dark-mode .sidebar-toggle {
-    background: #273449;
-    border-color: #4b5563;
-    color: #93c5fd;
-}
-
 body.dark-mode .leaflet-popup-content-wrapper,
 body.dark-mode .leaflet-popup-content {
     background: #1f2937;
@@ -2169,18 +2196,16 @@ body.dark-mode .limitation-card li {
     line-height: 1.8;
 }
 
-.sidebar-toggle {
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
-    border-radius: 10px !important;
-    background: #2563eb !important;
-    color: white !important;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
-    transition: all 0.25s ease;
+/* Saat sidebar tertutup */
+.container.sidebar-collapsed .sidebar-toggle {
+    left: 0;
 }
 
-.sidebar-toggle:hover {
-    background: #1d4ed8 !important;
-    transform: scale(1.06);
+/* Dark mode */
+.dark-mode .sidebar-toggle {
+    background: rgba(30, 41, 59, 0.65);
+    color: #93c5fd;
+    border-color: rgba(255, 255, 255, 0.18);
 }
 
 /* Efek Liquid Glass (Light Mode) */
@@ -2227,4 +2252,145 @@ body.dark-mode .limitation-card li {
 .dark-mode .legend-toggle:hover {
     background: #2563eb !important;
     color: #ffffff !important;
+}
+
+
+/* CUSTOM CHECKBOX LEAFLET GEOFOOD */
+.leaflet-control-layers-selector[type="checkbox"] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0 8px 0 0 !important;
+
+    border: 1.5px solid #94a3b8 !important;
+    border-radius: 5px !important;
+    background: rgba(255, 255, 255, 0.5) !important;
+
+    display: inline-grid !important;
+    place-content: center !important;
+    vertical-align: middle !important;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+/* Checkbox terpilih */
+.leaflet-control-layers-selector[type="checkbox"]:checked {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+}
+
+/* Tanda centang */
+.leaflet-control-layers-selector[type="checkbox"]:checked::before {
+    content: "";
+    width: 5px;
+    height: 9px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-top: -3px;
+}
+
+/* Hover */
+.leaflet-control-layers-selector[type="checkbox"]:hover {
+    border-color: #2563eb !important;
+    transform: scale(1.1);
+}
+
+/* Dark mode */
+.dark-mode .leaflet-control-layers-selector[type="checkbox"] {
+    background: #263447 !important;
+    border-color: #64748b !important;
+}
+
+.dark-mode .leaflet-control-layers-selector[type="checkbox"]:checked {
+    background: #3b82f6 !important;
+    border-color: #3b82f6 !important;
+}
+
+/* ANIMASI DROP MARKER GEOFOOD */
+
+.restaurant-pin-anim {
+    animation: markerDrop 0.8s cubic-bezier(.34, 1.56, .64, 1);
+    transform-origin: center;
+}
+
+@keyframes markerDrop {
+    0% {
+        transform: translateY(-55px) rotate(-45deg);
+        opacity: 0;
+    }
+
+    65% {
+        transform: translateY(5px) rotate(-45deg);
+        opacity: 1;
+    }
+
+    82% {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    100% {
+        transform: translateY(0) rotate(-45deg);
+        opacity: 1;
+    }
+}
+
+/* HIGHLIGHT MARKER TERPILIH */
+
+.restaurant-pin-anim.is-selected {
+    filter: drop-shadow(0 0 5px #facc15)
+            drop-shadow(0 0 9px rgba(250, 204, 21, 0.8));
+    animation: markerHighlight 0.7s ease;
+}
+
+@keyframes markerHighlight {
+    0% {
+        scale: 1;
+    }
+
+    50% {
+        scale: 1.35;
+    }
+
+    100% {
+        scale: 1;
+    }
+}
+
+/* MARKER TITIK LOKASI PILIHAN */
+
+.selected-location-marker {
+    background: transparent;
+    border: none;
+}
+
+.selected-location-pin {
+    font-size: 32px;
+    line-height: 36px;
+    text-align: center;
+    transform-origin: center bottom;
+    animation: selectedPinDrop 0.7s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@keyframes selectedPinDrop {
+    0% {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+
+    65% {
+        transform: translateY(5px);
+        opacity: 1;
+    }
+
+    82% {
+        transform: translateY(-5px);
+    }
+
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }

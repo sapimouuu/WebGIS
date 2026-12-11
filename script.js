@@ -150,6 +150,7 @@ if (mapElement) {
 
     let allFeatures = [];
     let resultLayer;
+    let selectedRestaurantMarker = null;
     let userLocation = null; // { lat, lng }
     let userMarker = null;
     let userRadiusCircle = null;
@@ -365,6 +366,14 @@ map.on('overlayadd', function (event) {
     dropdown.appendChild(dropdownTitle);
     dropdown.appendChild(resultList);
 
+    const ikonLokasiPilihan = L.divIcon({
+        className: 'selected-location-marker',
+        html: '<div class="selected-location-pin">📍</div>',
+        iconSize: [36, 36],
+        iconAnchor: [18, 36],
+        popupAnchor: [0, -34]
+    });
+
     function setUserPosition(lat, lng, labelPopup = 'Lokasi Anda Saat Ini') {
         userLocation = { lat, lng };
         userLocationLabel = labelPopup;
@@ -373,7 +382,9 @@ map.on('overlayadd', function (event) {
         if (userMarker) map.removeLayer(userMarker);
         if (userRadiusCircle) map.removeLayer(userRadiusCircle);
 
-        const userIcon = L.divIcon({
+        const userIcon = labelPopup === 'Titik Lokasi Pilihan'
+        ? ikonLokasiPilihan
+        : L.divIcon({
             className: 'user-pin-icon',
             html: `<div style="width:16px;height:16px;background:#ef4444;border:3px solid #fff;border-radius:50%;box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>`,
             iconSize: [16, 16],
@@ -627,6 +638,26 @@ function createPopup(feature, layer) {
     });
 }
 
+function highlightRestaurantMarker(layer) {
+    if (selectedRestaurantMarker) {
+        const previous = selectedRestaurantMarker.getElement();
+
+        if (previous) {
+            previous.querySelector('.restaurant-pin-anim')
+                ?.classList.remove('is-selected');
+        }
+    }
+
+    selectedRestaurantMarker = layer;
+
+    const element = layer.getElement();
+
+    if (element) {
+        element.querySelector('.restaurant-pin-anim')
+            ?.classList.add('is-selected');
+    }
+}
+
     function updateResults() {
         const keyword = searchInput.value.trim().toLowerCase();
         const activeRegions = Array.from(document.querySelectorAll('.region-list button.active'))
@@ -681,9 +712,9 @@ function createPopup(feature, layer) {
                 const warna = getWarnaMarker(feature);
 
                 const iconPin = L.divIcon({
-                    className: '',
+                    className: 'restaurant-marker-icon',
                     html: `
-                        <div style="
+                        <div class="restaurant-pin-anim" style="
                             width: 26px;
                             height: 26px;
                             background: ${warna};
@@ -712,7 +743,13 @@ function createPopup(feature, layer) {
                     icon: iconPin
                 });
             },
-            onEachFeature: createPopup
+            onEachFeature: function(feature, layer) {
+                createPopup(feature, layer);
+
+                layer.on('click', function() {
+                    highlightRestaurantMarker(layer);
+                });
+            }
         }).addTo(map);
 
 map.on('overlayadd', function (event) {
@@ -739,7 +776,13 @@ filteredFeatures.forEach((feature, index) => {
     item.textContent = `${feature.properties.tempat || 'Tanpa Nama'}${labelJarak}`;
     item.addEventListener('click', () => {
         const layer = resultLayer.getLayers()[index];
-        map.setView(layer.getLatLng(), 16);
+
+        highlightRestaurantMarker(layer);
+
+        map.flyTo(layer.getLatLng(), 16, {
+            duration: 1.2
+        });
+
         layer.openPopup();
     });
     resultList.appendChild(item);
