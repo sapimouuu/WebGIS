@@ -248,10 +248,32 @@ const RotateButton = L.Control.extend({
 map.addControl(new RotateButton());
 
 
-    const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    });
-    osm.addTo(map);
+const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+});
+
+const koordinatControl = L.control({ position: 'bottomleft' });
+
+koordinatControl.onAdd = function () {
+    const div = L.DomUtil.create('div', 'koordinat-kursor');
+    div.innerHTML = 'Lat: -, Lng: -';
+    return div;
+};
+
+koordinatControl.addTo(map);
+
+map.on('mousemove', function (e) {
+    const lat = e.latlng.lat.toFixed(6);
+    const lng = e.latlng.lng.toFixed(6);
+
+    document.querySelector('.koordinat-kursor').textContent =
+        `Lat: ${lat} | Lng: ${lng}`;
+});
+
+map.on('mouseout', function () {
+    document.querySelector('.koordinat-kursor').textContent =
+        'Lat: -, Lng: -';
+});
 
     let allFeatures = [];
     let resultLayer;
@@ -324,53 +346,82 @@ map.addControl(new RotateButton());
 
     layerBanjarmasin = L.geoJSON(null, {
         style: {
-            color: '#2563eb',
+            color: '#60a5fa',
             weight: 2,
-            fillColor: '#2563eb',
-            fillOpacity: 0.10
+            fillColor: '#bfdbfe',
+            fillOpacity: 0.75
         }
     });
 
     layerBanjarbaru = L.geoJSON(null, {
         style: {
-            color: '#16a34a',
+            color: '#4ade80',
             weight: 2,
-            fillColor: '#16a34a',
-            fillOpacity: 0.10
+            fillColor: '#bbf7d0',
+            fillOpacity: 0.75
         }
     });
 
     layerMartapura = L.geoJSON(null, {
         style: {
-            color: '#f59e0b',
+            color: '#facc15',
             weight: 2,
-            fillColor: '#f59e0b',
-            fillOpacity: 0.10
+            fillColor: '#fef08a',
+            fillOpacity: 0.8
         }
     });
 
-    const layerBatasKalsel = L.geoJSON(null, {
+    map.createPane('kabBanjarPane');
+    map.getPane('kabBanjarPane').style.zIndex = 350;
+
+    const layerBatasKabBanjar = L.geoJSON(null, {
+        pane: 'kabBanjarPane',
         style: {
-            color: '#D9468D',
-            weight: 2.5,
-            fillColor: '#F9A8D4',
-            fillOpacity: 0.25
+            color: '#ffffff',
+            weight: 2,
+            opacity: 1,
+            fillColor: '#fdafd8',
+            fillOpacity: 0.85
         }
-    });
+    }).addTo(map);
 
-    fetch('data/batas_kalsel.geojson')
+    fetch('data/batas_kab_banjar.geojson')
         .then(response => {
             if (!response.ok) {
-                throw new Error('File batas_kalsel.geojson tidak ditemukan');
+                throw new Error('File batas_kab_banjar.geojson tidak ditemukan');
             }
             return response.json();
         })
         .then(data => {
-            layerBatasKalsel.addData(data);
+            layerBatasKabBanjar.addData(data);
+            layerBatasKabBanjar.bringToBack(); // Taruh di paling belakang supaya MTP tidak ketutupan
+
+            if (data.features.length > 0) {
+                map.fitBounds(layerBatasKabBanjar.getBounds());
+            }
         })
         .catch(error => {
-            console.error('Gagal memuat poligon Kalsel:', error);
-    });
+            console.error('Gagal memuat batas Kabupaten Banjar:', error);
+        });
+
+    fetch('data/batas_kab_banjar.geojson')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('File batas_kab_banjar.geojson tidak ditemukan');
+            }
+            return response.json();
+        })
+        .then(data => {
+            layerBatasKabBanjar.addData(data);
+            layerBatasKabBanjar.bringToBack();
+
+            if (data.features.length > 0) {
+                map.fitBounds(layerBatasKabBanjar.getBounds());
+            }
+        })
+        .catch(error => {
+            console.error('Gagal memuat batas Kabupaten Banjar:', error);
+        });
 
     async function zoomToRegion(region) {
         await batasWilayahSiap;
@@ -442,23 +493,33 @@ map.addControl(new RotateButton());
                 if (!res.ok) throw new Error('File batas Martapura tidak ditemukan');
                 return res.json();
             })
-            .then(data => layerMartapura.addData(data))
+            .then(data => {
+                layerMartapura.addData(data);
+                layerMartapura.bringToFront();
+            })
     ]).catch(err => {
         console.error('Gagal memuat batas wilayah:', err);
     });
 
+layerBanjarmasin.addTo(map);
+layerBanjarbaru.addTo(map);
+layerMartapura.addTo(map);
+
 const layerControl = L.control.layers(
     {},
     {
-        "OpenStreetMap": osm,
-        "Batas Kalimantan Selatan": layerBatasKalsel,
+        /*"OpenStreetMap": osm,*/
+        "Batas Kabupaten Banjar": layerBatasKabBanjar,
         "Batas Kota Banjarmasin": layerBanjarmasin,
         "Batas Kota Banjarbaru": layerBanjarbaru,
         "Batas Kecamatan Martapura": layerMartapura,
         "Titik Kos, Kampus, Kantor": layerKosKantor,
         "Radius Buffer 200m": layerBuffer
     },
-    {collapsed: true, autoZIndex: true}
+    {
+        collapsed: true,
+        autoZIndex: true
+    }
 ).addTo(map);
 
 map.on('overlayadd', function (event) {
@@ -870,8 +931,8 @@ function highlightRestaurantMarker(layer) {
         }).addTo(map);
 
 map.on('overlayadd', function (event) {
-    if (event.layer === layerBatasKalsel) {
-        const bounds = layerBatasKalsel.getBounds();
+    if (event.layer === layerBatasKabBanjar) {
+        const bounds = layerBatasKabBanjar.getBounds();
 
         if (bounds.isValid()) {
             map.fitBounds(bounds, {
@@ -963,6 +1024,36 @@ async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
                         selectedRegions.includes(regionName)
                     );
                 });
+
+                const boundsGabungan = L.latLngBounds([]);
+
+                if (selectedRegions.includes('banjarmasin')) {
+                    layerBanjarmasin.addTo(map);
+                    if (layerBanjarmasin.getBounds().isValid()) {
+                        boundsGabungan.extend(layerBanjarmasin.getBounds());
+                    }
+                }
+                if (selectedRegions.includes('banjarbaru')) {
+                    layerBanjarbaru.addTo(map);
+                    if (layerBanjarbaru.getBounds().isValid()) {
+                        boundsGabungan.extend(layerBanjarbaru.getBounds());
+                    }
+                }
+                if (selectedRegions.includes('martapura')) {
+                    layerMartapura.addTo(map);
+                    if (layerMartapura.getBounds().isValid()) {
+                        boundsGabungan.extend(layerMartapura.getBounds());
+                    }
+                }
+
+                if (boundsGabungan.isValid()) {
+                    setTimeout(() => {
+                        map.fitBounds(boundsGabungan, {
+                            padding: [30, 30],
+                            maxZoom: 13
+                        });
+                    }, 550);
+                }
             } else {
                 regionButtons.forEach(button => {
                     const regionName = button.textContent.trim().toLowerCase();
@@ -1034,7 +1125,6 @@ async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
 
     setTimeout(() => {
         map.invalidateSize({ pan: false });
-        map.setView([-3.38, 114.72], 11);
     }, 500);
 }
 
@@ -1301,6 +1391,10 @@ if (tableCard) {
         filterHoursSelect.value = '';
         filterPriceSelect.value = '';
         sortSelect.value = 'name';
+
+        filterHoursSelect.dispatchEvent(new Event('change'));
+        filterPriceSelect.dispatchEvent(new Event('change'));
+        sortSelect.dispatchEvent(new Event('change'));
 
         regionFilterBtns.forEach((b, i) => {
             b.classList.toggle('selected', i === 0);
