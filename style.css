@@ -2974,3 +2974,10 @@ body.dark-mode .filter-group #radiusSlider::-moz-range-track {
         opacity: 1;
     }
 }
+
+body.dark-mode .map-legend .legend-content p,
+body.dark-mode .map-legend .legend-content h4,
+body.dark-mode .legend-toggle {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
