@@ -221,15 +221,49 @@ map.addControl(new RotateButton());
 
     const layerKosKantor = L.layerGroup();
     const layerBuffer = L.layerGroup();
+    const ikonKosKantor3D = L.divIcon({
+        className: 'kos-kantor-3d-wrapper',
+        html: `
+            <div class="kos-kantor-3d">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 32 32">
+                    <defs>
+                        <linearGradient id="kkTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ddd6fe"/>
+                            <stop offset="100%" stop-color="#976ff2"/>
+                        </linearGradient>
+                        <linearGradient id="kkLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#8b5cf6"/>
+                            <stop offset="100%" stop-color="#6d28d9"/>
+                        </linearGradient>
+                        <linearGradient id="kkRight" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#6d28d9"/>
+                            <stop offset="100%" stop-color="#4c1d95"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="16" cy="27.5" rx="9" ry="3" fill="rgba(0,0,0,0.28)"/>
+                    <polygon points="6,11 16,16 16,27 6,22" fill="url(#kkLeft)"/>
+                    <polygon points="26,11 16,16 16,27 26,22" fill="url(#kkRight)"/>
+                    <polygon points="16,6 26,11 16,16 6,11" fill="url(#kkTop)"/>
+                    <polygon points="8.5,14.5 10.5,15.5 10.5,17.8 8.5,16.8" fill="#ede9fe" opacity="0.9"/>
+                    <polygon points="12,16.2 14,17.2 14,19.5 12,18.5" fill="#ede9fe" opacity="0.9"/>
+                    <polygon points="8.5,18.5 10.5,19.5 10.5,21.8 8.5,20.8" fill="#ede9fe" opacity="0.75"/>
+                    <polygon points="18,17.2 20,16.2 20,18.5 18,19.5" fill="#c4b5fd" opacity="0.85"/>
+                    <polygon points="21.5,15.5 23.5,14.5 23.5,16.8 21.5,17.8" fill="#c4b5fd" opacity="0.85"/>
+                    <polygon points="21.5,19.5 23.5,18.5 23.5,20.8 21.5,21.8" fill="#c4b5fd" opacity="0.7"/>
+                </svg>
+            </div>
+        `,
+        iconSize: [26, 26],
+        iconAnchor: [13, 24],
+        popupAnchor: [0, -22]
+    });
 
     fetch('data/kos_kantor_final.geojson')
         .then(r => r.ok ? r.json() : null)
         .then(data => {
             if (!data) return;
             L.geoJSON(data, {
-                pointToLayer: (f, latlng) => L.circleMarker(latlng, {
-                    radius: 5, fillColor: '#8b5cf6', color: '#fff', weight: 1, fillOpacity: 0.85
-                }),
+                pointToLayer: (f, latlng) => L.marker(latlng, { icon: ikonKosKantor3D }),
                 onEachFeature: (f, l) => {
                     const p = f.properties || {};
                     l.bindPopup(`<b>${p.name || p.tempat || 'Kos / Kampus / Perkantoran'}</b><br>${p.alamat || ''}`);
