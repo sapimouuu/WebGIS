@@ -382,14 +382,7 @@ map.on('overlayadd', function (event) {
         if (userMarker) map.removeLayer(userMarker);
         if (userRadiusCircle) map.removeLayer(userRadiusCircle);
 
-        const userIcon = labelPopup === 'Titik Lokasi Pilihan'
-        ? ikonLokasiPilihan
-        : L.divIcon({
-            className: 'user-pin-icon',
-            html: `<div style="width:16px;height:16px;background:#ef4444;border:3px solid #fff;border-radius:50%;box-shadow:0 0 8px rgba(0,0,0,0.4);"></div>`,
-            iconSize: [16, 16],
-            iconAnchor: [8, 8]
-        });
+        const userIcon = ikonLokasiPilihan;
 
         userMarker = L.marker([lat, lng], { icon: userIcon })
             .addTo(map)

@@ -102,43 +102,54 @@ body {
     align-items: center;
     justify-content: center;
     padding: 0;
-    outline: 0;
-    border: 1px solid #e1e8f0;
+    outline: none;
+    border: 1px solid rgba(255, 255, 255, 0.6);
     border-left: none;
     border-radius: 0 10px 10px 0;
-    background: #ffffff;
-    color: #2864a5;
+    background: rgba(255, 255, 255, 0.35) !important;
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    color: #2864a5 !important;
     font-size: 18px;
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
-    box-shadow: 3px 2px 10px rgba(0, 0, 0, 0.12);
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.75);
     transition: left 0.3s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.sidebar-toggle:hover {
-    background: #2563eb;
-    color: #ffffff;
-    border-color: #2563eb;
+.sidebar-toggle:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.35) !important;
+    color: #2864a5 !important;
+}
+
+.sidebar-toggle:hover,
+.sidebar-toggle:active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
     transform: translateY(-50%) scale(1.05);
 }
 
-/* Dark Mode untuk tombol sidebar */
-body.dark-mode .sidebar-toggle {
-    background: #1f2937;
-    border-color: #374151;
-    color: #93c5fd;
-    box-shadow: 3px 2px 12px rgba(0, 0, 0, 0.35);
+/* Dark Mode */
+body.dark-mode .sidebar-toggle,
+body.dark-mode .sidebar-toggle:focus {
+    background: rgba(30, 41, 59, 0.35) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    color: #93c5fd !important;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
 }
 
-body.dark-mode .sidebar-toggle:hover {
-    background: #2563eb;
-    border-color: #2563eb;
-    color: #ffffff;
-}
-
-.sidebar-toggle:hover {
-    background: #f0f6fc;
+body.dark-mode .sidebar-toggle:hover,
+body.dark-mode .sidebar-toggle:active {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
 }
 
 /* KONDISI SIDEBAR TERTUTUP */
@@ -261,19 +272,44 @@ body.dark-mode .sidebar-toggle:hover {
 }
 
 .region-list button {
-    padding: 8px 11px;
+    padding: 6px 10px;
     border: 1px solid #dfe6ee;
     border-radius: 20px;
     background: #ffffff;
     color: #62748a;
     font-size: 10px;
     cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.region-list button:hover {
+    border-color: #5285bb;
+    color: #2864a5;
+    transform: translateY(-1px);
+}
+
+.region-list button:active {
+    transform: scale(0.92);
 }
 
 .region-list button.active {
     background: #2864a5;
     color: #ffffff;
     border-color: #2864a5;
+    box-shadow: 0 3px 10px rgba(40, 100, 165, 0.3);
+    animation: wilayahPop 0.28s ease;
+}
+
+@keyframes wilayahPop {
+    0% {
+        transform: scale(0.92);
+    }
+    60% {
+        transform: scale(1.06);
+    }
+    100% {
+        transform: scale(1);
+    }
 }
 
 .result-section {
@@ -1240,6 +1276,7 @@ a {
     height: 38px;
     display: grid;
     place-items: center;
+    margin: 0 auto 12px;
     margin-bottom: 12px;
     border-radius: 50%;
     background: #e7efff;
@@ -1255,6 +1292,7 @@ a {
 
 .empty-table > p {
     max-width: 390px;
+    margin: 0 auto;
     color: #667386;
     font-size: 10px;
     line-height: 1.6;
