@@ -1,6 +1,7 @@
 let layerBanjarmasin = null;
 let layerBanjarbaru = null;
 let layerMartapura = null;
+let layerMaskOSM = null;
 
 const DATASET_CONFIG = {
     semua: {
@@ -197,11 +198,7 @@ if (mapElement) {
         touchRotate: true
     })
 
-
-let rotasiOtomatis = false;
-let animasiRotasi = null;
-
-const RotateButton = L.Control.extend({
+const ResetMapButton = L.Control.extend({
     options: { position: 'topright' },
 
     onAdd: function () {
@@ -209,48 +206,32 @@ const RotateButton = L.Control.extend({
         const button = L.DomUtil.create('button', '', container);
 
         button.type = 'button';
-        button.innerHTML = '↻';
-        button.title = 'Mulai rotasi otomatis';
+        button.innerHTML = '↺';
+        button.title = 'Reset tampilan & rotasi peta';
 
         L.DomEvent.disableClickPropagation(container);
 
         L.DomEvent.on(button, 'click', function () {
-            rotasiOtomatis = !rotasiOtomatis;
+            button.style.transition = 'transform 0.35s ease';
+            button.style.transform = 'rotate(-360deg)';
+            setTimeout(() => {
+                button.style.transition = 'all 0.2s ease';
+                button.style.transform = 'rotate(0deg)';
+            }, 350);
 
-            button.classList.toggle('active', rotasiOtomatis);
-            button.title = rotasiOtomatis
-                ? 'Hentikan rotasi otomatis'
-                : 'Mulai rotasi otomatis';
-
-            if (rotasiOtomatis) {
-                let bearing = map.getBearing();
-
-                function putar() {
-                    if (!rotasiOtomatis) return;
-
-                    bearing += 0.3;
-                    map.setBearing(bearing);
-
-                    animasiRotasi = requestAnimationFrame(putar);
-                }
-
-                animasiRotasi = requestAnimationFrame(putar);
-
-            } else {
-                cancelAnimationFrame(animasiRotasi);
-            }
+            map.setBearing(0);
+            map.setView([-3.38, 114.72], 11, { animate: true });
         });
 
         return container;
     }
 });
 
-map.addControl(new RotateButton());
-
+map.addControl(new ResetMapButton());
 
 const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-});
+}).addTo(map);
 
 const koordinatControl = L.control({ position: 'bottomleft' });
 
@@ -344,84 +325,42 @@ map.on('mouseout', function () {
             }).addTo(layerBuffer);
         });
 
-    layerBanjarmasin = L.geoJSON(null, {
+layerBanjarmasin = L.geoJSON(null, {
         style: {
             color: '#60a5fa',
             weight: 2,
             fillColor: '#bfdbfe',
-            fillOpacity: 0.75
+            fillOpacity: 0.45
         }
-    });
+    }).addTo(map);
 
     layerBanjarbaru = L.geoJSON(null, {
         style: {
             color: '#4ade80',
             weight: 2,
             fillColor: '#bbf7d0',
-            fillOpacity: 0.75
+            fillOpacity: 0.45
         }
-    });
+    }).addTo(map);
 
     layerMartapura = L.geoJSON(null, {
         style: {
             color: '#facc15',
             weight: 2,
             fillColor: '#fef08a',
-            fillOpacity: 0.8
-        }
-    });
-
-    map.createPane('kabBanjarPane');
-    map.getPane('kabBanjarPane').style.zIndex = 350;
-
-    const layerBatasKabBanjar = L.geoJSON(null, {
-        pane: 'kabBanjarPane',
-        style: {
-            color: '#ffffff',
-            weight: 2,
-            opacity: 1,
-            fillColor: '#fdafd8',
-            fillOpacity: 0.85
+            fillOpacity: 0.45
         }
     }).addTo(map);
 
-    fetch('data/batas_kab_banjar.geojson')
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('File batas_kab_banjar.geojson tidak ditemukan');
-            }
-            return response.json();
-        })
-        .then(data => {
-            layerBatasKabBanjar.addData(data);
-            layerBatasKabBanjar.bringToBack(); // Taruh di paling belakang supaya MTP tidak ketutupan
-
-            if (data.features.length > 0) {
-                map.fitBounds(layerBatasKabBanjar.getBounds());
-            }
-        })
-        .catch(error => {
-            console.error('Gagal memuat batas Kabupaten Banjar:', error);
-        });
-
-    fetch('data/batas_kab_banjar.geojson')
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('File batas_kab_banjar.geojson tidak ditemukan');
-            }
-            return response.json();
-        })
-        .then(data => {
-            layerBatasKabBanjar.addData(data);
-            layerBatasKabBanjar.bringToBack();
-
-            if (data.features.length > 0) {
-                map.fitBounds(layerBatasKabBanjar.getBounds());
-            }
-        })
-        .catch(error => {
-            console.error('Gagal memuat batas Kabupaten Banjar:', error);
-        });
+    const layerBatasKabBanjar = L.geoJSON(null, {
+        style: {
+            color: '#f472b6',
+            weight: 2,
+            opacity: 1,
+            fillColor: '#fbcfe8',
+            fillOpacity: 0.38
+        }
+    }).addTo(map);
 
     async function zoomToRegion(region) {
         await batasWilayahSiap;
@@ -473,42 +412,106 @@ map.on('mouseout', function () {
         }
     }
 
+    function buatMaskerOSM(geojsonList) {
+        const worldRing = [
+            [-180, -90],
+            [180, -90],
+            [180, 90],
+            [-180, 90],
+            [-180, -90]
+        ];
+
+        const allPolygons = [];
+        geojsonList.forEach(data => {
+            const features = data?.type === 'FeatureCollection' ? data.features : [data];
+            features.forEach(f => {
+                if (f?.geometry && ['Polygon', 'MultiPolygon'].includes(f.geometry.type)) {
+                    allPolygons.push(f);
+                }
+            });
+        });
+
+        let sumberHole = allPolygons;
+        if (allPolygons.length > 1 && typeof turf !== 'undefined' && turf.union) {
+            try {
+                const gabungan = turf.union(turf.featureCollection(allPolygons));
+                if (gabungan) sumberHole = [gabungan];
+            } catch (e) {
+                let acc = allPolygons[0];
+                for (let i = 1; i < allPolygons.length; i++) {
+                    try { acc = turf.union(acc, allPolygons[i]); } catch (_) {}
+                }
+                if (acc) sumberHole = [acc];
+            }
+        }
+
+        const holes = [];
+        sumberHole.forEach(f => {
+            const geom = f?.geometry;
+            if (!geom) return;
+            if (geom.type === 'Polygon' && geom.coordinates?.[0]) {
+                holes.push(geom.coordinates[0]);
+            } else if (geom.type === 'MultiPolygon' && geom.coordinates) {
+                geom.coordinates.forEach(poly => {
+                    if (poly?.[0]) holes.push(poly[0]);
+                });
+            }
+        });
+
+        return L.geoJSON({
+            type: 'Feature',
+            geometry: {
+                type: 'Polygon',
+                coordinates: [worldRing, ...holes]
+            }
+        }, {
+            interactive: false,
+            style: {
+                stroke: false,
+                fillColor: document.body.classList.contains('dark-mode') ? '#182235' : '#e5e7eb',
+                fillOpacity: 1
+            }
+        });
+    }
+
     const batasWilayahSiap = Promise.all([
-        fetch('data/batas_bjm.geojson')
-            .then(res => {
-                if (!res.ok) throw new Error('File batas Banjarmasin tidak ditemukan');
-                return res.json();
-            })
-            .then(data => layerBanjarmasin.addData(data)),
+        fetch('data/batas_kab_banjar.geojson').then(r => r.json()),
+        fetch('data/batas_bjm.geojson').then(r => r.json()),
+        fetch('data/batas_bjb.geojson').then(r => r.json()),
+        fetch('data/martapura.geojson').then(r => r.json())
+    ]).then(([dataBanjar, dataBjm, dataBjb, dataMtp]) => {
+        layerMaskOSM = buatMaskerOSM([dataBanjar, dataBjm, dataBjb, dataMtp]).addTo(map);
 
-        fetch('data/batas_bjb.geojson')
-            .then(res => {
-                if (!res.ok) throw new Error('File batas Banjarbaru tidak ditemukan');
-                return res.json();
-            })
-            .then(data => layerBanjarbaru.addData(data)),
+        layerBatasKabBanjar.addData(dataBanjar);
+        layerBanjarmasin.addData(dataBjm);
+        layerBanjarbaru.addData(dataBjb);
+        layerMartapura.addData(dataMtp);
 
-        fetch('data/martapura.geojson')
-            .then(res => {
-                if (!res.ok) throw new Error('File batas Martapura tidak ditemukan');
-                return res.json();
-            })
-            .then(data => {
-                layerMartapura.addData(data);
+        layerBatasKabBanjar.bringToBack();
+        layerMaskOSM.bringToBack();
+        layerMartapura.bringToFront();
+
+        if (!new URLSearchParams(window.location.search).get('wilayah') && layerBatasKabBanjar.getBounds().isValid()) {
+            map.fitBounds(layerBatasKabBanjar.getBounds());
+        }
+
+        map.on('overlayadd', function () {
+            if (layerBatasKabBanjar && map.hasLayer(layerBatasKabBanjar)) {
+                layerBatasKabBanjar.bringToBack();
+            }
+            if (layerMaskOSM && map.hasLayer(layerMaskOSM)) {
+                layerMaskOSM.bringToBack();
+            }
+            if (layerMartapura && map.hasLayer(layerMartapura)) {
                 layerMartapura.bringToFront();
-            })
-    ]).catch(err => {
-        console.error('Gagal memuat batas wilayah:', err);
-    });
-
-layerBanjarmasin.addTo(map);
-layerBanjarbaru.addTo(map);
-layerMartapura.addTo(map);
+            }
+        });
+    }).catch(err => console.error('Gagal memuat batas wilayah:', err));
 
 const layerControl = L.control.layers(
     {},
     {
-        /*"OpenStreetMap": osm,*/
+        "OpenStreetMap": osm,
         "Batas Kabupaten Banjar": layerBatasKabBanjar,
         "Batas Kota Banjarmasin": layerBanjarmasin,
         "Batas Kota Banjarbaru": layerBanjarbaru,
@@ -641,8 +644,6 @@ map.on('overlayadd', function (event) {
     }
 
     map.on('click', (e) => {
-        if (rotasiOtomatis) return;
-
         setUserPosition(
             e.latlng.lat,
             e.latlng.lng,
@@ -845,14 +846,24 @@ function createPopup(feature, layer) {
     });
 }
 
-function highlightRestaurantMarker(layer) {
-    if (selectedRestaurantMarker) {
-        const previous = selectedRestaurantMarker.getElement();
+function clearHighlightRestaurantMarker(layer) {
+    const target = layer || selectedRestaurantMarker;
+    if (!target) return;
 
-        if (previous) {
-            previous.querySelector('.restaurant-pin-3d')
-                ?.classList.remove('is-selected');
-        }
+    const element = target.getElement();
+    if (element) {
+        element.querySelector('.restaurant-pin-3d')
+            ?.classList.remove('is-selected');
+    }
+
+    if (selectedRestaurantMarker === target) {
+        selectedRestaurantMarker = null;
+    }
+}
+
+function highlightRestaurantMarker(layer) {
+    if (selectedRestaurantMarker && selectedRestaurantMarker !== layer) {
+        clearHighlightRestaurantMarker(selectedRestaurantMarker);
     }
 
     selectedRestaurantMarker = layer;
@@ -926,6 +937,10 @@ function highlightRestaurantMarker(layer) {
 
                 layer.on('click', function() {
                     highlightRestaurantMarker(layer);
+                });
+
+                layer.on('popupclose', function() {
+                    clearHighlightRestaurantMarker(layer);
                 });
             }
         }).addTo(map);
@@ -1133,6 +1148,12 @@ const tombolTema = document.querySelectorAll('.theme-toggle');
 function aturTema(mode) {
     document.body.classList.toggle('dark-mode', mode === 'dark');
     localStorage.setItem('geofood-theme', mode);
+
+    if (layerMaskOSM) {
+        layerMaskOSM.setStyle({
+            fillColor: mode === 'dark' ? '#182235' : '#e5e7eb'
+        });
+    }
 
     tombolTema.forEach(tombol => {
         tombol.textContent = mode === 'dark' ? '☀️' : '🌙';

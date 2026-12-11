@@ -3029,3 +3029,63 @@ body.dark-mode .koordinat-kursor {
         0 8px 24px rgba(0, 0, 0, 0.35),
         inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
 }
+
+/* IKON & WARNA WILAYAH DI LEGENDA */
+.legend-toggle {
+    outline: none !important;
+}
+
+.map-legend .legend-content p {
+    margin-bottom: 5px;
+}
+
+.map-legend .legend-content p:last-child {
+    margin-bottom: 0;
+}
+
+.legend-icon,
+.legend-swatch {
+    width: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.legend-swatch {
+    height: 12px;
+    border-radius: 3px;
+}
+
+.swatch-bjm {
+    background: #bfdbfe;
+    border: 1.5px solid #60a5fa;
+}
+
+.swatch-bjb {
+    background: #bbf7d0;
+    border: 1.5px solid #4ade80;
+}
+
+.swatch-mtp {
+    background: #fef08a;
+    border: 1.5px solid #facc15;
+}
+
+.swatch-banjar {
+    background: #fbcfe8;
+    border: 1.5px solid #ffffff;
+}
+
+.swatch-buffer {
+    width: 14px;
+    height: 14px;
+    margin: 0 2px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.18);
+    border: 1.5px solid #ef4444;
+}
+
+body.dark-mode #map {
+    background: #182235;
+}
