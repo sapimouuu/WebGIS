@@ -908,13 +908,17 @@ async function muatDatasetPeta(kodeDataset, isFirstLoad = false) {
             );
 
             setTimeout(() => {
-                map.invalidateSize();
-            }, 350);
+                map.invalidateSize(true);
+            }, 400);
         });
     }
 
     muatDatasetPeta('semua', true);
-    setTimeout(() => map.invalidateSize(), 100);
+
+    setTimeout(() => {
+        map.invalidateSize({ pan: false });
+        map.setView([-3.38, 114.72], 11);
+    }, 500);
 }
 
 const tombolTema = document.querySelectorAll('.theme-toggle');
