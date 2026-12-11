@@ -138,6 +138,48 @@ function getWarnaMarker(feature) {
     return warna[wilayah] || '#6b7280';
 }
 
+/* TAMBAHKAN TEPAT DI BAWAH fungsi getWarnaMarker(feature) { ... } */
+function buatIkonRumahMakan3D(wilayah, isSelected = false) {
+    const w = (wilayah || '').toLowerCase();
+    let tema = { id: 'bjm', light: '#60a5fa', main: '#2563eb', dark: '#1d4ed8', rim: '#1e3a8a' }; // Banjarmasin (Biru)
+
+    if (w.includes('banjarbaru')) {
+        tema = { id: 'bjb', light: '#4ade80', main: '#16a34a', dark: '#15803d', rim: '#14532d' }; // Banjarbaru (Hijau)
+    } else if (w.includes('martapura')) {
+        tema = { id: 'mtp', light: '#fde047', main: '#eab308', dark: '#ca8a04', rim: '#854d0e' }; // Martapura (Kuning)
+    }
+
+    return L.divIcon({
+        className: 'restaurant-pin-3d-wrapper',
+        html: `
+            <div class="restaurant-pin-3d ${isSelected ? 'is-selected' : ''}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="38" viewBox="0 0 32 40">
+                    <defs>
+                        <linearGradient id="rmBody-${tema.id}" x1="20%" y1="0%" x2="85%" y2="100%">
+                            <stop offset="0%" stop-color="${tema.light}"/>
+                            <stop offset="50%" stop-color="${tema.main}"/>
+                            <stop offset="100%" stop-color="${tema.dark}"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="16" cy="36.5" rx="7.5" ry="2.5" fill="rgba(0,0,0,0.3)"/>
+                    <path d="M16 3 C9.4 3 4 8.4 4 15 C4 23.2 16 35 16 35 C16 35 28 23.2 28 15 C28 8.4 22.6 3 16 3 Z"
+                          transform="translate(1.2, 1.5)" fill="${tema.rim}"/>
+                    <path d="M16 2.5 C9.4 2.5 4 7.9 4 14.5 C4 22.7 16 34.5 16 34.5 C16 34.5 28 22.7 28 14.5 C28 7.9 22.6 2.5 16 2.5 Z"
+                          fill="url(#rmBody-${tema.id})" stroke="rgba(255,255,255,0.65)" stroke-width="1"/>
+                    <path d="M9 10 C10.5 6.8 13.5 5 17 5.2" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.6" stroke-linecap="round"/>
+                    <g fill="#ffffff" stroke="#ffffff" stroke-width="0.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12.2 9.5 v4.2 c0 0.9 0.7 1.5 1.3 1.6 v5.2 h1 v-5.2 c0.6-0.1 1.3-0.7 1.3-1.6 v-4.2 h-0.8 v3 h-0.6 v-3 h-0.8 v3 h-0.6 v-3 z" transform="translate(-1.2, 0)"/>
+                        <path d="M18.8 9.5 c-1.1 0-1.9 1.1-1.9 2.5 c0 1.1 0.5 2 1.3 2.3 v6.2 h1.2 v-6.2 c0.8-0.3 1.3-1.2 1.3-2.3 c0-1.4-0.8-2.5-1.9-2.5 z" transform="translate(0.5, 0)"/>
+                    </g>
+                </svg>
+            </div>
+        `,
+        iconSize: [30, 38],
+        iconAnchor: [15, 36],
+        popupAnchor: [0, -34]
+    });
+}
+
 const mapElement = document.getElementById('map');
 
 if (mapElement) {
@@ -538,7 +580,7 @@ map.on('overlayadd', function (event) {
     }
 
     map.on('click', (e) => {
-        if (modeRotasi) return;
+        if (rotasiOtomatis) return;
 
         setUserPosition(
             e.latlng.lat,
@@ -747,7 +789,7 @@ function highlightRestaurantMarker(layer) {
         const previous = selectedRestaurantMarker.getElement();
 
         if (previous) {
-            previous.querySelector('.restaurant-pin-anim')
+            previous.querySelector('.restaurant-pin-3d')
                 ?.classList.remove('is-selected');
         }
     }
@@ -757,7 +799,7 @@ function highlightRestaurantMarker(layer) {
     const element = layer.getElement();
 
     if (element) {
-        element.querySelector('.restaurant-pin-anim')
+        element.querySelector('.restaurant-pin-3d')
             ?.classList.add('is-selected');
     }
 }
@@ -812,41 +854,12 @@ function highlightRestaurantMarker(layer) {
             type: 'FeatureCollection',
             features: filteredFeatures
         }, {
-            pointToLayer: function(feature, latlng) {
-                const warna = getWarnaMarker(feature);
-
-                const iconPin = L.divIcon({
-                    className: 'restaurant-marker-icon',
-                    html: `
-                        <div class="restaurant-pin-anim" style="
-                            width: 26px;
-                            height: 26px;
-                            background: ${warna};
-                            border: 2px solid white;
-                            border-radius: 50% 50% 50% 0;
-                            transform: rotate(-45deg);
-                            box-shadow: 0 2px 5px rgba(0,0,0,0.35);
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                        ">
-                            <div style="
-                                width: 8px;
-                                height: 8px;
-                                background: white;
-                                border-radius: 50%;
-                            "></div>
-                        </div>
-                    `,
-                    iconSize: [26, 26],
-                    iconAnchor: [13, 26],
-                    popupAnchor: [0, -24]
-                });
-
+           pointToLayer: function(feature, latlng) {
+                const wilayah = deteksiWilayah(feature);
                 return L.marker(latlng, {
-                    icon: iconPin
+                    icon: buatIkonRumahMakan3D(wilayah)
                 });
-            },
+            }, 
             onEachFeature: function(feature, layer) {
                 createPopup(feature, layer);
 
