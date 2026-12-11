@@ -250,13 +250,17 @@ body.dark-mode .sidebar-toggle:active {
 .filter-group input,
 .filter-group select {
     width: 100%;
-    padding: 12px;
+    padding: 12px 36px 12px 12px;
     border: 1px solid #dfe6ee;
     border-radius: 9px;
-    background: #ffffff;
+    background-color: #ffffff;
     color: #506176;
     font-size: 11px;
     outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
 }
 
 .filter-group input:focus,
@@ -1166,18 +1170,25 @@ a {
     color: #354357;
     font-size: 10px;
     cursor: pointer;
-    transition: 0.2s;
+    transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .region-filter-list button:hover {
     color: #315f9d;
     border-color: #315f9d;
+    transform: translateY(-1px);
+}
+
+.region-filter-list button:active {
+    transform: scale(0.92);
 }
 
 .region-filter-list button.selected {
     color: #ffffff;
     background: #315f9d;
     border-color: #315f9d;
+    box-shadow: 0 3px 10px rgba(49, 95, 157, 0.3);
+    animation: wilayahPop 0.28s ease;
 }
 
 .reset-filter {
@@ -1598,7 +1609,12 @@ a {
     padding: 0 9px 9px;
     max-height: 220px;
     overflow-y: auto;
+    scrollbar-width: none;
     border-top: 1px solid #edf0f4;
+}
+
+.result-list::-webkit-scrollbar {
+    display: none;
 }
 
 .result-item {
@@ -1891,6 +1907,18 @@ a {
     font-size: 11px;
     cursor: pointer;
     font-weight: 600;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#btnLocateMe:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+#btnLocateMe:active {
+    transform: scale(0.94);
+    box-shadow: none;
 }
 
 #btnClearLocation {
@@ -1902,11 +1930,37 @@ a {
     border-radius: 6px;
     font-size: 11px;
     cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#btnClearLocation:hover {
+    background: #cbd5e1;
+    transform: translateY(-1px);
+}
+
+#btnClearLocation:active {
+    transform: scale(0.92);
+}
+
+.dark-mode #btnClearLocation:hover {
+    background: #475569;
 }
 
 #radiusSliderContainer {
     display: none;
     margin-top: 8px;
+    animation: sliderMuncul 0.25s ease;
+}
+
+@keyframes sliderMuncul {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 #radiusSlider {
@@ -2456,4 +2510,409 @@ body.dark-mode .limitation-card li {
         transform: translateY(0);
         opacity: 1;
     }
+}
+
+/* TOMBOL ROTASI PETA (SAMA UKURAN DENGAN LAYER 40x40) */
+.rotate-button {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.rotate-button button {
+    width: 42px !important;
+    height: 42px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    outline: none !important;
+    border-radius: 12px !important;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    color: #2563eb;
+    background: rgba(255, 255, 255, 0.32) !important;
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.75) !important;
+    transition: all 0.2s ease;
+}
+
+.rotate-button button:focus {
+    outline: none !important;
+}
+
+.dark-mode .rotate-button button {
+    background: rgba(30, 41, 59, 0.32) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    color: #93c5fd;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+.rotate-button button:hover,
+.dark-mode .rotate-button button:hover {
+    background: rgba(37, 99, 235, 0.25) !important;
+    color: #ffffff;
+}
+
+.rotate-button button.active,
+.dark-mode .rotate-button button.active {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+#map.rotation-mode {
+    cursor: grab;
+}
+
+#map.rotation-mode:active {
+    cursor: grabbing;
+}
+
+/* KOMPAS PETA (40x40 LIQUID GLASS + JARUM BIRU PUTIH TUNGGAL) */
+.leaflet-control-rotate {
+    border-radius: 12px !important;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.32) !important;
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.75) !important;
+}
+
+.leaflet-control-rotate-toggle {
+    width: 40px !important;
+    height: 40px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent !important;
+    background-image: none !important; /* Hapus jarum diam di belakang */
+    border: none !important;
+    outline: none !important;
+    transition: background-color 0.2s ease;
+}
+
+.leaflet-control-rotate-toggle:hover {
+    background-color: rgba(37, 99, 235, 0.22) !important;
+}
+
+/* Jarum kompas yang ikut berputar */
+.leaflet-control-rotate-arrow {
+    width: 22px !important;
+    height: 22px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,2 17,12 12,10 7,12' fill='%232563eb'/%3E%3Cpolygon points='12,22 17,12 12,14 7,12' fill='%23ffffff' stroke='%232563eb' stroke-width='1'/%3E%3C/svg%3E") !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-size: contain !important;
+}
+
+.leaflet-control-rotate-arrow::before,
+.leaflet-control-rotate-arrow::after,
+.leaflet-control-rotate-arrow svg {
+    display: none !important;
+    content: none !important;
+}
+
+/* Dark Mode Kompas */
+.dark-mode .leaflet-control-rotate {
+    background: rgba(30, 41, 59, 0.32) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+.select-wrapper::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    transform: translateY(-50%);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23506176' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
+body.dark-mode .select-wrapper::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+.select-wrapper.open::after {
+    transform: translateY(-50%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23506176' stroke-width='2.5' stroke-linecap='round'%3E%3Cline x1='6' y1='12' x2='18' y2='12'%3E%3C/line%3E%3C/svg%3E");
+}
+
+body.dark-mode .select-wrapper.open::after {
+    transform: translateY(-50%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2.5' stroke-linecap='round'%3E%3Cline x1='6' y1='12' x2='18' y2='12'%3E%3C/line%3E%3C/svg%3E");
+}
+
+/* GANTI BLOK .select-wrapper PALING BAWAH DENGAN INI */
+.select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.select-wrapper.open {
+    z-index: 60;
+}
+
+.select-wrapper::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    z-index: 2;
+    transform: translateY(-50%);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23506176' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
+body.dark-mode .select-wrapper::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+.select-wrapper.open::after {
+    transform: translateY(-50%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232864a5' stroke-width='2.5' stroke-linecap='round'%3E%3Cline x1='6' y1='12' x2='18' y2='12'%3E%3C/line%3E%3C/svg%3E");
+}
+
+body.dark-mode .select-wrapper.open::after {
+    transform: translateY(-50%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2393c5fd' stroke-width='2.5' stroke-linecap='round'%3E%3Cline x1='6' y1='12' x2='18' y2='12'%3E%3C/line%3E%3C/svg%3E");
+}
+
+/* Tombol Trigger Custom Select */
+.custom-select-trigger {
+    width: 100%;
+    padding: 12px 36px 12px 12px;
+    border: 1px solid #dfe6ee;
+    border-radius: 9px;
+    background-color: #ffffff;
+    color: #506176;
+    font-family: inherit;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-select-trigger:hover {
+    border-color: #b8c8dc;
+}
+
+.select-wrapper.open .custom-select-trigger {
+    border-color: #5285bb;
+    box-shadow: 0 0 0 3px #eaf2fb;
+}
+
+/* Menu Dropdown Custom */
+.custom-select-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    padding: 5px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #dfe6ee;
+    box-shadow: 0 10px 24px rgba(23, 38, 61, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.98);
+    transform-origin: top center;
+    transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s;
+}
+
+.select-wrapper.open .custom-select-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.custom-select-option {
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #506176;
+    font-family: inherit;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.custom-select-option:hover {
+    background: #f1f6fc;
+    color: #2864a5;
+}
+
+.custom-select-option.selected {
+    background: #eaf2fb;
+    color: #2864a5;
+    font-weight: 600;
+}
+
+/* Dark Mode Custom Select */
+body.dark-mode .custom-select-trigger {
+    background-color: #273449;
+    border-color: #4b5563;
+    color: #f3f4f6;
+}
+
+body.dark-mode .select-wrapper.open .custom-select-trigger {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+body.dark-mode .custom-select-menu {
+    background: #1f2937;
+    border-color: #374151;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-mode .custom-select-option {
+    color: #cbd5e1;
+}
+
+body.dark-mode .custom-select-option:hover {
+    background: #273449;
+    color: #93c5fd;
+}
+
+body.dark-mode .custom-select-option.selected {
+    background: #315f9d;
+    color: #ffffff;
+}
+
+/* =================================
+   SLIDER RADIUS LIQUID GLASS + IKON 📍
+================================= */
+.filter-group #radiusSlider,
+body.dark-mode .filter-group #radiusSlider {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 100%;
+    height: 24px;
+    padding: 0 !important;
+    margin: 4px 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    cursor: pointer;
+}
+
+/* Track Liquid Glass (Light Mode) */
+.filter-group #radiusSlider::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(
+        to right,
+        rgba(37, 99, 235, 0.45) var(--slider-progress, 0%),
+        rgba(255, 255, 255, 0.45) var(--slider-progress, 0%)
+    );
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    backdrop-filter: blur(10px) saturate(180%);
+    -webkit-backdrop-filter: blur(10px) saturate(180%);
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.85),
+        0 3px 10px rgba(15, 23, 42, 0.08);
+}
+
+/* Track Liquid Glass (Dark Mode) */
+body.dark-mode .filter-group #radiusSlider::-webkit-slider-runnable-track {
+    background: linear-gradient(
+        to right,
+        rgba(59, 130, 246, 0.55) var(--slider-progress, 0%),
+        rgba(255, 255, 255, 0.14) var(--slider-progress, 0%)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.22),
+        0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Ikon Pin 📍 (Chrome / Edge / Safari) */
+.filter-group #radiusSlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    margin-top: -8px;
+    border: none;
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ctext x='13' y='20' text-anchor='middle' font-size='18'%3E%F0%9F%93%8D%3C/text%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    cursor: grab;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.filter-group #radiusSlider::-webkit-slider-thumb:hover {
+    transform: scale(1.18);
+}
+
+.filter-group #radiusSlider::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.08);
+}
+
+/* Dukungan Firefox */
+.filter-group #radiusSlider::-moz-range-track {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+body.dark-mode .filter-group #radiusSlider::-moz-range-track {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.filter-group #radiusSlider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ctext x='13' y='20' text-anchor='middle' font-size='18'%3E%F0%9F%93%8D%3C/text%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    cursor: grab;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
 }

@@ -98,21 +98,25 @@
 
             <div class="filter-group">
                 <label for="operasional">Jam Operasional</label>
-                <select id="operasional">
-                    <option value="">Semua jam operasional</option>
-                    <option value="23">Buka setelah 23.00</option>
-                    <option value="00">Buka 24 jam</option>
-                </select>
+                <div class="select-wrapper">
+                    <select id="operasional">
+                        <option value="">Semua jam operasional</option>
+                        <option value="23">Buka setelah 23.00</option>
+                        <option value="00">Buka 24 jam</option>
+                    </select>
+                </div>
             </div>
 
             <div class="filter-group">
                 <label for="harga">Kisaran Harga</label>
-                <select id="harga">
-                    <option value="">Semua kisaran harga</option>
-                    <option value="15000">Minimal Rp15.000</option>
-                    <option value="25000">Rp25.000 - Rp50.000</option>
-                    <option value="50000">Di atas Rp50.000</option>
-                </select>
+                <div class="select-wrapper">
+                    <select id="harga">
+                        <option value="">Semua kisaran harga</option>
+                        <option value="15000">Minimal Rp15.000</option>
+                        <option value="25000">Rp25.000 - Rp50.000</option>
+                        <option value="50000">Di atas Rp50.000</option>
+                    </select>
+                </div>
             </div>
 
             <div class="result-section">
@@ -154,6 +158,7 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
+    <script src="https://unpkg.com/leaflet-rotate@0.6.2/dist/leaflet-rotate.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

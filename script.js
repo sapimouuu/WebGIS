@@ -141,7 +141,70 @@ function getWarnaMarker(feature) {
 const mapElement = document.getElementById('map');
 
 if (mapElement) {
-    const map = L.map('map').setView([-3.38, 114.72], 11);
+    const map = L.map('map', {
+        center: [-3.38, 114.72],
+        zoom: 11,
+        rotate: true,
+        rotateControl: {
+            position: 'topright',
+            closeOnZeroBearing: false,
+            visualizePitch: false
+        },
+        shiftKeyRotate: false,
+        pitchDrag: false,
+        touchRotate: true
+    })
+
+
+let rotasiOtomatis = false;
+let animasiRotasi = null;
+
+const RotateButton = L.Control.extend({
+    options: { position: 'topright' },
+
+    onAdd: function () {
+        const container = L.DomUtil.create('div', 'leaflet-bar rotate-button');
+        const button = L.DomUtil.create('button', '', container);
+
+        button.type = 'button';
+        button.innerHTML = '↻';
+        button.title = 'Mulai rotasi otomatis';
+
+        L.DomEvent.disableClickPropagation(container);
+
+        L.DomEvent.on(button, 'click', function () {
+            rotasiOtomatis = !rotasiOtomatis;
+
+            button.classList.toggle('active', rotasiOtomatis);
+            button.title = rotasiOtomatis
+                ? 'Hentikan rotasi otomatis'
+                : 'Mulai rotasi otomatis';
+
+            if (rotasiOtomatis) {
+                let bearing = map.getBearing();
+
+                function putar() {
+                    if (!rotasiOtomatis) return;
+
+                    bearing += 0.3;
+                    map.setBearing(bearing);
+
+                    animasiRotasi = requestAnimationFrame(putar);
+                }
+
+                animasiRotasi = requestAnimationFrame(putar);
+
+            } else {
+                cancelAnimationFrame(animasiRotasi);
+            }
+        });
+
+        return container;
+    }
+});
+
+map.addControl(new RotateButton());
+
 
     const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -151,7 +214,7 @@ if (mapElement) {
     let allFeatures = [];
     let resultLayer;
     let selectedRestaurantMarker = null;
-    let userLocation = null; // { lat, lng }
+    let userLocation = null;
     let userMarker = null;
     let userRadiusCircle = null;
     let userLocationLabel = 'Lokasi Anda Saat Ini';
@@ -441,7 +504,13 @@ map.on('overlayadd', function (event) {
     }
 
     map.on('click', (e) => {
-        setUserPosition(e.latlng.lat, e.latlng.lng, 'Titik Lokasi Pilihan');
+        if (modeRotasi) return;
+
+        setUserPosition(
+            e.latlng.lat,
+            e.latlng.lng,
+            'Titik Lokasi Pilihan'
+        );
     });
     
     if (radiusSlider) {
@@ -455,6 +524,14 @@ map.on('overlayadd', function (event) {
             }
             if (userRadiusCircle) {
                 userRadiusCircle.setRadius(radiusMeter);
+                clearTimeout(window.sliderZoomTimer);
+                window.sliderZoomTimer = setTimeout(() => {
+                    map.fitBounds(userRadiusCircle.getBounds(), {
+                        padding: [40, 40],
+                        animate: true,
+                        duration: 0.35
+                    });
+                }, 80);
             }
             if (userMarker) {
                 userMarker.setPopupContent(
@@ -1185,3 +1262,65 @@ if (tableCard) {
         renderTabelDaftar();
     });
 }
+
+document.querySelectorAll('.select-wrapper').forEach(wrapper => {
+    const select = wrapper.querySelector('select');
+    if (!select) return;
+
+    select.style.display = 'none';
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'custom-select-trigger';
+    trigger.textContent = select.options[select.selectedIndex]?.textContent || '';
+
+    const menu = document.createElement('div');
+    menu.className = 'custom-select-menu';
+
+    const syncUI = () => {
+        trigger.textContent = select.options[select.selectedIndex]?.textContent || '';
+        menu.querySelectorAll('.custom-select-option').forEach(optBtn => {
+            optBtn.classList.toggle('selected', optBtn.dataset.value === select.value);
+        });
+    };
+
+    Array.from(select.options).forEach(option => {
+        const optBtn = document.createElement('button');
+        optBtn.type = 'button';
+        optBtn.className = 'custom-select-option';
+        optBtn.dataset.value = option.value;
+        optBtn.textContent = option.textContent;
+        if (option.selected) optBtn.classList.add('selected');
+
+        optBtn.addEventListener('click', () => {
+            select.value = option.value;
+            syncUI();
+            wrapper.classList.remove('open');
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        menu.appendChild(optBtn);
+    });
+
+    trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = wrapper.classList.contains('open');
+        document.querySelectorAll('.select-wrapper.open').forEach(w => w.classList.remove('open'));
+        if (!isOpen) wrapper.classList.add('open');
+    });
+
+    select.addEventListener('change', syncUI);
+
+    wrapper.appendChild(trigger);
+    wrapper.appendChild(menu);
+});
+
+document.addEventListener('click', () => {
+    document.querySelectorAll('.select-wrapper.open').forEach(w => w.classList.remove('open'));
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.select-wrapper.open').forEach(w => w.classList.remove('open'));
+    }
+});
