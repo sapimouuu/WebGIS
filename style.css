@@ -3123,3 +3123,8 @@ body.dark-mode #map {
         flex-wrap: wrap;
     }
 }
+
+body.dark-mode .map-wrapper {
+    border-color: #374151;
+    background: #182235;
+}
