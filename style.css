@@ -3201,3 +3201,9 @@ body.dark-mode .list-filter-group > label {
 body.dark-mode .reset-filter {
     color: #93c5fd;
 }
+
+path.wilayah-timbul {
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+    transition: filter 0.2s ease, fill-opacity 0.2s ease, stroke-width 0.2s ease;
+    cursor: pointer;
+}

@@ -269,6 +269,7 @@ map.on('mouseout', function () {
 
     const buatClusterKosKantor = () => L.markerClusterGroup({
         maxClusterRadius: 45,
+        disableClusteringAtZoom: 15,
         showCoverageOnHover: false,
         spiderfyOnMaxZoom: true,
         iconCreateFunction: function (cluster) {
@@ -413,6 +414,82 @@ layerBanjarmasin = L.geoJSON(null, {
             fillOpacity: 0.38
         }
     }).addTo(map);
+
+    function pilihFilterWilayah(namaWilayah) {
+        const tombolWilayah = document.querySelectorAll('.region-list button');
+        const tombolTarget = Array.from(tombolWilayah).find(
+            btn => btn.textContent.trim().toLowerCase() === namaWilayah.toLowerCase()
+        );
+        if (!tombolTarget || tombolTarget.classList.contains('active')) return;
+
+        tombolWilayah.forEach(item => item.classList.remove('active'));
+        tombolTarget.classList.add('active');
+        updateResults();
+    }
+
+    const daftarStyleWilayah = [
+        {
+            layer: layerBanjarmasin,
+            nama: 'Banjarmasin',
+            normal: { color: '#60a5fa', weight: 2, fillColor: '#bfdbfe', fillOpacity: 0.45 },
+            zoomDekat: { color: '#60a5fa', weight: 2, fillColor: '#bfdbfe', fillOpacity: 0.12 },
+            hover: { color: '#3b82f6', weight: 4, fillColor: '#93c5fd', fillOpacity: 0.62 }
+        },
+        {
+            layer: layerBanjarbaru,
+            nama: 'Banjarbaru',
+            normal: { color: '#4ade80', weight: 2, fillColor: '#bbf7d0', fillOpacity: 0.45 },
+            zoomDekat: { color: '#4ade80', weight: 2, fillColor: '#bbf7d0', fillOpacity: 0.12 },
+            hover: { color: '#22c55e', weight: 4, fillColor: '#86efac', fillOpacity: 0.62 }
+        },
+        {
+            layer: layerMartapura,
+            nama: 'Martapura',
+            normal: { color: '#facc15', weight: 2, fillColor: '#fef08a', fillOpacity: 0.45 },
+            zoomDekat: { color: '#facc15', weight: 2, fillColor: '#fef08a', fillOpacity: 0.12 },
+            hover: { color: '#eab308', weight: 4, fillColor: '#fde047', fillOpacity: 0.62 }
+        }
+    ];
+
+    function resetTampilanSemuaWilayah() {
+        const sedangZoomDekat = map.getZoom() >= 13;
+        daftarStyleWilayah.forEach(item => {
+            item.layer.setStyle(sedangZoomDekat ? item.zoomDekat : item.normal);
+            item.layer.eachLayer(l => {
+                const el = l.getElement && l.getElement();
+                if (el) el.classList.remove('wilayah-timbul');
+            });
+        });
+        if (layerMartapura && map.hasLayer(layerMartapura)) {
+            layerMartapura.bringToFront();
+        }
+    }
+
+    daftarStyleWilayah.forEach(item => {
+        item.layer.on('mouseover', function () {
+            if (map.getZoom() >= 13) return;
+
+            item.layer.setStyle(item.hover);
+            item.layer.bringToFront();
+            item.layer.eachLayer(l => {
+                const el = l.getElement && l.getElement();
+                if (el) el.classList.add('wilayah-timbul');
+            });
+            pilihFilterWilayah(item.nama);
+        });
+
+        item.layer.on('mouseout', resetTampilanSemuaWilayah);
+
+        item.layer.on('click', function (e) {
+            if (map.getZoom() < 13) {
+                L.DomEvent.stopPropagation(e);
+                pilihFilterWilayah(item.nama);
+                zoomToRegion(item.nama);
+            }
+        });
+    });
+
+    map.on('zoomend dragstart', resetTampilanSemuaWilayah);
 
     async function zoomToRegion(region) {
         await batasWilayahSiap;
@@ -850,7 +927,7 @@ function getGambarRumahMakan(id) {
 function createPopup(feature, layer) {
     const info = feature.properties || {};
     const gambar = getGambarRumahMakan(info.id);
-
+    
     const jarakInfo = info._jarakMeter !== undefined
         ? `<span class="popup-jarak">📏 ${formatJarak(info._jarakMeter)} dari lokasi Anda</span>`
         : '';
@@ -976,7 +1053,7 @@ function highlightRestaurantMarker(layer) {
 
         const buatClusterWilayah = (kelasCss) => L.markerClusterGroup({
             maxClusterRadius: 45,
-            disableClusteringAtZoom: 17,
+            disableClusteringAtZoom: 15,
             showCoverageOnHover: false,
             spiderfyOnMaxZoom: false,
             iconCreateFunction: function (cluster) {
