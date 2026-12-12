@@ -937,45 +937,58 @@ function highlightRestaurantMarker(layer) {
         }
         if (resultLayer) map.removeLayer(resultLayer);
 
-        resultLayer = L.markerClusterGroup({
+        const buatClusterWilayah = (kelasCss) => L.markerClusterGroup({
             maxClusterRadius: 45,
             showCoverageOnHover: false,
             spiderfyOnMaxZoom: true,
             iconCreateFunction: function (cluster) {
                 return L.divIcon({
-                    html: `<div class="cluster-badge cluster-rm">${cluster.getChildCount()}</div>`,
+                    html: `<div class="cluster-badge ${kelasCss}">${cluster.getChildCount()}</div>`,
                     className: 'custom-cluster-wrapper',
                     iconSize: [38, 38]
                 });
             }
         });
 
-        const geoJsonTemp = L.geoJSON({
-            type: 'FeatureCollection',
-            features: filteredFeatures
-        }, {
-            pointToLayer: function(feature, latlng) {
-                const wilayah = deteksiWilayah(feature);
-                return L.marker(latlng, {
-                    icon: buatIkonRumahMakan3D(wilayah)
-                });
-            },
-            onEachFeature: function(feature, layer) {
-                createPopup(feature, layer);
+        const clusterBjm = buatClusterWilayah('cluster-rm-bjm');
+        const clusterBjb = buatClusterWilayah('cluster-rm-bjb');
+        const clusterMtp = buatClusterWilayah('cluster-rm-mtp');
+        const clusterLain = buatClusterWilayah('cluster-rm-lain');
 
-                layer.on('click', function() {
-                    highlightRestaurantMarker(layer);
-                });
+        const markerEntries = [];
 
-                layer.on('popupclose', function() {
-                    clearHighlightRestaurantMarker(layer);
-                });
+        filteredFeatures.forEach(feature => {
+            const coords = feature.geometry?.coordinates;
+            if (!coords) {
+                markerEntries.push(null);
+                return;
             }
+
+            const wilayah = deteksiWilayah(feature);
+            const marker = L.marker([coords[1], coords[0]], {
+                icon: buatIkonRumahMakan3D(wilayah)
+            });
+
+            createPopup(feature, marker);
+
+            marker.on('click', function () {
+                highlightRestaurantMarker(marker);
+            });
+
+            marker.on('popupclose', function () {
+                clearHighlightRestaurantMarker(marker);
+            });
+
+            let targetCluster = clusterLain;
+            if (wilayah === 'Banjarmasin') targetCluster = clusterBjm;
+            else if (wilayah === 'Banjarbaru') targetCluster = clusterBjb;
+            else if (wilayah === 'Martapura') targetCluster = clusterMtp;
+
+            targetCluster.addLayer(marker);
+            markerEntries.push({ marker, targetCluster });
         });
 
-        const markerLayers = geoJsonTemp.getLayers();
-        resultLayer.addLayer(geoJsonTemp);
-        resultLayer.addTo(map);
+        resultLayer = L.layerGroup([clusterBjm, clusterBjb, clusterMtp, clusterLain]).addTo(map);
 
 resultCount.textContent = `${filteredFeatures.length} lokasi`;
 resultList.innerHTML = '';
@@ -988,12 +1001,12 @@ filteredFeatures.forEach((feature, index) => {
         : '';
     item.textContent = `${feature.properties.tempat || 'Tanpa Nama'}${labelJarak}`;
     item.addEventListener('click', () => {
-        const layer = markerLayers[index];
-        if (!layer) return;
+        const entry = markerEntries[index];
+        if (!entry) return;
 
-        resultLayer.zoomToShowLayer(layer, () => {
-            highlightRestaurantMarker(layer);
-            layer.openPopup();
+        entry.targetCluster.zoomToShowLayer(entry.marker, () => {
+            highlightRestaurantMarker(entry.marker);
+            entry.marker.openPopup();
         });
     });
     resultList.appendChild(item);
