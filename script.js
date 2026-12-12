@@ -267,7 +267,7 @@ map.on('mouseout', function () {
     let userRadiusCircle = null;
     let userLocationLabel = 'Lokasi Anda Saat Ini';
 
-const layerKosKantor = L.markerClusterGroup({
+    const buatClusterKosKantor = () => L.markerClusterGroup({
         maxClusterRadius: 45,
         showCoverageOnHover: false,
         spiderfyOnMaxZoom: true,
@@ -278,7 +278,14 @@ const layerKosKantor = L.markerClusterGroup({
                 iconSize: [36, 36]
             });
         }
-});
+    });
+
+    const layerKosKantor = L.layerGroup();
+    const kkBjm = buatClusterKosKantor();
+    const kkBjb = buatClusterKosKantor();
+    const kkMtp = buatClusterKosKantor();
+    const kkLain = buatClusterKosKantor();
+    layerKosKantor.addLayer(kkBjm).addLayer(kkBjb).addLayer(kkMtp).addLayer(kkLain);
 
     const layerBuffer = L.layerGroup();
     const ikonKosKantor3D = L.divIcon({
@@ -318,26 +325,56 @@ const layerKosKantor = L.markerClusterGroup({
         popupAnchor: [0, -22]
     });
 
-    fetch('data/kos_kantor_final.geojson')
-        .then(r => r.ok ? r.json() : null)
-        .then(data => {
-            if (!data) return;
-            L.geoJSON(data, {
-                pointToLayer: (f, latlng) => L.marker(latlng, { icon: ikonKosKantor3D }),
-                onEachFeature: (f, l) => {
-                    const p = f.properties || {};
-                    l.bindPopup(`<b>${p.name || p.tempat || 'Kos / Kampus / Perkantoran'}</b><br>${p.alamat || ''}`);
-                }
-            }).addTo(layerKosKantor);
+    queueMicrotask(() => {
+        Promise.all([
+            batasWilayahSiap,
+            fetch('data/kos_kantor_final.geojson').then(r => r.ok ? r.json() : null)
+        ]).then(([, data]) => {
+            if (!data || !data.features) return;
+
+            data.features.forEach(f => {
+                const coords = f.geometry?.coordinates;
+                if (!coords || f.geometry.type !== 'Point') return;
+
+                const p = f.properties || {};
+                const marker = L.marker([coords[1], coords[0]], { icon: ikonKosKantor3D })
+                    .bindPopup(`<b>${p.name || p.tempat || 'Kos / Kampus / Perkantoran'}</b><br>${p.alamat || ''}`);
+
+                const wilayah = deteksiWilayah(f);
+                if (wilayah === 'Banjarmasin') kkBjm.addLayer(marker);
+                else if (wilayah === 'Banjarbaru') kkBjb.addLayer(marker);
+                else if (wilayah === 'Martapura') kkMtp.addLayer(marker);
+                else kkLain.addLayer(marker);
+            });
         });
+    });
+
+    let layerBufferData = null;
+
+    function sinkronkanBufferDenganZoom() {
+        if (!layerBufferData) return;
+
+        if (map.getZoom() >= 17) {
+            if (!layerBuffer.hasLayer(layerBufferData)) {
+                layerBuffer.addLayer(layerBufferData);
+            }
+        } else {
+            if (layerBuffer.hasLayer(layerBufferData)) {
+                layerBuffer.removeLayer(layerBufferData);
+            }
+        }
+    }
+
+    map.on('zoomend', sinkronkanBufferDenganZoom);
 
     fetch('data/buffer.geojson')
         .then(r => r.ok ? r.json() : null)
         .then(data => {
             if (!data) return;
-            L.geoJSON(data, {
+            layerBufferData = L.geoJSON(data, {
                 style: { color: '#ef4444', weight: 1.5, fillColor: '#ef4444', fillOpacity: 0.12 }
-            }).addTo(layerBuffer);
+            });
+            sinkronkanBufferDenganZoom();
         });
 
 layerBanjarmasin = L.geoJSON(null, {
@@ -939,8 +976,9 @@ function highlightRestaurantMarker(layer) {
 
         const buatClusterWilayah = (kelasCss) => L.markerClusterGroup({
             maxClusterRadius: 45,
+            disableClusteringAtZoom: 17,
             showCoverageOnHover: false,
-            spiderfyOnMaxZoom: true,
+            spiderfyOnMaxZoom: false,
             iconCreateFunction: function (cluster) {
                 return L.divIcon({
                     html: `<div class="cluster-badge ${kelasCss}">${cluster.getChildCount()}</div>`,
@@ -989,6 +1027,23 @@ function highlightRestaurantMarker(layer) {
         });
 
         resultLayer = L.layerGroup([clusterBjm, clusterBjb, clusterMtp, clusterLain]).addTo(map);
+
+        const showAllRegions =
+            activeRegions.length === 0 ||
+            activeRegions.includes('Semua Wilayah');
+
+        const toggleSubLayer = (subLayer, tampil) => {
+            if (tampil && !layerKosKantor.hasLayer(subLayer)) {
+                layerKosKantor.addLayer(subLayer);
+            } else if (!tampil && layerKosKantor.hasLayer(subLayer)) {
+                layerKosKantor.removeLayer(subLayer);
+            }
+        };
+
+        toggleSubLayer(kkBjm, showAllRegions || activeRegions.includes('Banjarmasin'));
+        toggleSubLayer(kkBjb, showAllRegions || activeRegions.includes('Banjarbaru'));
+        toggleSubLayer(kkMtp, showAllRegions || activeRegions.includes('Martapura'));
+        toggleSubLayer(kkLain, showAllRegions);
 
 resultCount.textContent = `${filteredFeatures.length} lokasi`;
 resultList.innerHTML = '';
