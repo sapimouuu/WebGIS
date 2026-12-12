@@ -833,6 +833,21 @@ map.on('overlayadd', function (event) {
     }
 
     map.on('click', (e) => {
+        const titikKlik = {
+            type: 'Feature',
+            geometry: {
+                type: 'Point',
+                coordinates: [e.latlng.lng, e.latlng.lat]
+            }
+        };
+
+        const diDalamWilayah =
+            titikDalamWilayah(titikKlik, layerBanjarmasin) ||
+            titikDalamWilayah(titikKlik, layerBanjarbaru) ||
+            titikDalamWilayah(titikKlik, layerMartapura);
+
+        if (!diDalamWilayah) return;
+
         setUserPosition(
             e.latlng.lat,
             e.latlng.lng,
