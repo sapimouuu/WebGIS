@@ -351,11 +351,22 @@ map.on('mouseout', function () {
     });
 
     let layerBufferData = null;
+    let daftarPoligonBuffer = [];
+
+    function titikDalamBuffer(feature) {
+        if (!daftarPoligonBuffer.length || typeof turf === 'undefined') return false;
+
+        const coords = feature.geometry?.coordinates;
+        if (!coords || feature.geometry.type !== 'Point') return false;
+
+        const titik = turf.point([coords[0], coords[1]]);
+        return daftarPoligonBuffer.some(poly => turf.booleanPointInPolygon(titik, poly));
+    }
 
     function sinkronkanBufferDenganZoom() {
         if (!layerBufferData) return;
 
-        if (map.getZoom() >= 17) {
+        if (map.getZoom() >= 15) {
             if (!layerBuffer.hasLayer(layerBufferData)) {
                 layerBuffer.addLayer(layerBufferData);
             }
@@ -368,14 +379,30 @@ map.on('mouseout', function () {
 
     map.on('zoomend', sinkronkanBufferDenganZoom);
 
+    map.on('overlayadd overlayremove', function (e) {
+        if (e.layer === layerBuffer) {
+            updateResults();
+        }
+    });
+
     fetch('data/buffer.geojson')
         .then(r => r.ok ? r.json() : null)
         .then(data => {
             if (!data) return;
+
+            const fitur = data.type === 'FeatureCollection' ? data.features : [data];
+            daftarPoligonBuffer = fitur.filter(
+                f => f?.geometry && ['Polygon', 'MultiPolygon'].includes(f.geometry.type)
+            );
+
             layerBufferData = L.geoJSON(data, {
                 style: { color: '#ef4444', weight: 1.5, fillColor: '#ef4444', fillOpacity: 0.12 }
             });
             sinkronkanBufferDenganZoom();
+
+            if (map.hasLayer(layerBuffer)) {
+                updateResults();
+            }
         });
 
 layerBanjarmasin = L.geoJSON(null, {
@@ -1071,6 +1098,7 @@ function highlightRestaurantMarker(layer) {
         const clusterLain = buatClusterWilayah('cluster-rm-lain');
 
         const markerEntries = [];
+        const bufferAktif = map.hasLayer(layerBuffer) && daftarPoligonBuffer.length > 0;
 
         filteredFeatures.forEach(feature => {
             const coords = feature.geometry?.coordinates;
@@ -1080,9 +1108,19 @@ function highlightRestaurantMarker(layer) {
             }
 
             const wilayah = deteksiWilayah(feature);
+            const masukBuffer = !bufferAktif || titikDalamBuffer(feature);
+
             const marker = L.marker([coords[1], coords[0]], {
-                icon: buatIkonRumahMakan3D(wilayah)
+                icon: buatIkonRumahMakan3D(wilayah),
+                opacity: masukBuffer ? 1 : 0.28
             });
+
+            if (!masukBuffer) {
+                marker.on('add', function () {
+                    const el = marker.getElement && marker.getElement();
+                    if (el) el.classList.add('rm-diluar-buffer');
+                });
+            }
 
             createPopup(feature, marker);
 
