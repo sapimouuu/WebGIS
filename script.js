@@ -267,7 +267,19 @@ map.on('mouseout', function () {
     let userRadiusCircle = null;
     let userLocationLabel = 'Lokasi Anda Saat Ini';
 
-    const layerKosKantor = L.layerGroup();
+const layerKosKantor = L.markerClusterGroup({
+        maxClusterRadius: 45,
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true,
+        iconCreateFunction: function (cluster) {
+            return L.divIcon({
+                html: `<div class="cluster-badge cluster-kk">${cluster.getChildCount()}</div>`,
+                className: 'custom-cluster-wrapper',
+                iconSize: [36, 36]
+            });
+        }
+});
+
     const layerBuffer = L.layerGroup();
     const ikonKosKantor3D = L.divIcon({
         className: 'kos-kantor-3d-wrapper',
@@ -925,16 +937,29 @@ function highlightRestaurantMarker(layer) {
         }
         if (resultLayer) map.removeLayer(resultLayer);
 
-        resultLayer = L.geoJSON({
+        resultLayer = L.markerClusterGroup({
+            maxClusterRadius: 45,
+            showCoverageOnHover: false,
+            spiderfyOnMaxZoom: true,
+            iconCreateFunction: function (cluster) {
+                return L.divIcon({
+                    html: `<div class="cluster-badge cluster-rm">${cluster.getChildCount()}</div>`,
+                    className: 'custom-cluster-wrapper',
+                    iconSize: [38, 38]
+                });
+            }
+        });
+
+        const geoJsonTemp = L.geoJSON({
             type: 'FeatureCollection',
             features: filteredFeatures
         }, {
-           pointToLayer: function(feature, latlng) {
+            pointToLayer: function(feature, latlng) {
                 const wilayah = deteksiWilayah(feature);
                 return L.marker(latlng, {
                     icon: buatIkonRumahMakan3D(wilayah)
                 });
-            }, 
+            },
             onEachFeature: function(feature, layer) {
                 createPopup(feature, layer);
 
@@ -946,19 +971,11 @@ function highlightRestaurantMarker(layer) {
                     clearHighlightRestaurantMarker(layer);
                 });
             }
-        }).addTo(map);
+        });
 
-map.on('overlayadd', function (event) {
-    if (event.layer === layerBatasKabBanjar) {
-        const bounds = layerBatasKabBanjar.getBounds();
-
-        if (bounds.isValid()) {
-            map.fitBounds(bounds, {
-                padding: [30, 30]
-            });
-        }
-    }
-});
+        const markerLayers = geoJsonTemp.getLayers();
+        resultLayer.addLayer(geoJsonTemp);
+        resultLayer.addTo(map);
 
 resultCount.textContent = `${filteredFeatures.length} lokasi`;
 resultList.innerHTML = '';
@@ -971,15 +988,13 @@ filteredFeatures.forEach((feature, index) => {
         : '';
     item.textContent = `${feature.properties.tempat || 'Tanpa Nama'}${labelJarak}`;
     item.addEventListener('click', () => {
-        const layer = resultLayer.getLayers()[index];
+        const layer = markerLayers[index];
+        if (!layer) return;
 
-        highlightRestaurantMarker(layer);
-
-        map.flyTo(layer.getLatLng(), 16, {
-            duration: 1.2
+        resultLayer.zoomToShowLayer(layer, () => {
+            highlightRestaurantMarker(layer);
+            layer.openPopup();
         });
-
-        layer.openPopup();
     });
     resultList.appendChild(item);
 });
