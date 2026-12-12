@@ -27,6 +27,39 @@ function formatJarak(meter) {
     return `${(meter / 1000).toFixed(2)} km`;
 }
 
+function formatNamaTempat(nama) {
+    if (!nama || typeof nama !== 'string') return '-';
+
+    const pertahankan = new Set(['RM', 'APK', 'LEPISA', 'II', 'LC', 'IDM']);
+    const khusus = {
+        'WI4': 'Wi4',
+        "N'ANGKRINGYUK": "N'angkringYuk",
+        'BOHOBE': 'BoHoBe'
+    };
+
+    return nama
+        .trim()
+        .split(/\s+/)
+        .map(kata => {
+            const bersih = kata.replace(/^[("']+|[)"',.!?]+$/g, '');
+            const upper = bersih.toUpperCase();
+
+            let hasil;
+            if (khusus[upper]) {
+                hasil = khusus[upper];
+            } else if (pertahankan.has(upper)) {
+                hasil = upper;
+            } else {
+                hasil = bersih
+                    .toLowerCase()
+                    .replace(/(^|[-'/])([a-z])/g, (_, p1, p2) => p1 + p2.toUpperCase());
+            }
+
+            return bersih ? kata.replace(bersih, hasil) : kata;
+        })
+        .join(' ');
+}
+
 function titikDalamWilayah(feature, boundaryLayer) {
     if (!boundaryLayer) return false;
 
@@ -971,8 +1004,7 @@ function createPopup(feature, layer) {
             ${gambarInfo}
 
             <div class="popup-body">
-                <b class="popup-nama">${info.tempat || '-'}</b>
-
+            <b class="popup-nama">${formatNamaTempat(info.tempat)}</b>
                 ${jarakInfo}
 
                 <div class="popup-alamat">
@@ -1075,6 +1107,14 @@ function highlightRestaurantMarker(layer) {
 
         if (userLocation) {
             filteredFeatures.sort((a, b) => (a.properties._jarakMeter || 0) - (b.properties._jarakMeter || 0));
+        } else {
+            filteredFeatures.sort((a, b) =>
+                formatNamaTempat(a.properties?.tempat).localeCompare(
+                    formatNamaTempat(b.properties?.tempat),
+                    'id',
+                    { sensitivity: 'base' }
+                )
+            );
         }
         if (resultLayer) map.removeLayer(resultLayer);
 
@@ -1169,7 +1209,7 @@ filteredFeatures.forEach((feature, index) => {
     const labelJarak = feature.properties._jarakMeter !== undefined
         ? ` (${formatJarak(feature.properties._jarakMeter)})`
         : '';
-    item.textContent = `${feature.properties.tempat || 'Tanpa Nama'}${labelJarak}`;
+    item.textContent = `${feature.properties.tempat ? formatNamaTempat(feature.properties.tempat) : 'Tanpa Nama'}${labelJarak}`;
     item.addEventListener('click', () => {
         const entry = markerEntries[index];
         if (!entry) return;
@@ -1429,7 +1469,6 @@ if (tableCard) {
 
     function renderTabelDaftar() {
         if (!tbody) return;
-
         const keyword = searchListInput.value.trim().toLowerCase();
 
         const activeBtn = document.querySelector(
@@ -1505,7 +1544,7 @@ if (tableCard) {
             tdNama.style.fontSize = '11px';
 
             const strong = document.createElement('strong');
-            strong.textContent = p.tempat || '-';
+            strong.textContent = formatNamaTempat(p.tempat);
             tdNama.appendChild(strong);
 
             if (p.link) {
