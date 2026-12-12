@@ -204,19 +204,22 @@ const ResetMapButton = L.Control.extend({
     onAdd: function () {
         const container = L.DomUtil.create('div', 'leaflet-bar rotate-button');
         const button = L.DomUtil.create('button', '', container);
+        const iconSpan = L.DomUtil.create('span', 'reset-icon', button);
 
         button.type = 'button';
-        button.innerHTML = '↺';
         button.title = 'Reset tampilan & rotasi peta';
+        iconSpan.textContent = '↺';
+        iconSpan.style.display = 'inline-block';
+        iconSpan.style.lineHeight = '1';
 
         L.DomEvent.disableClickPropagation(container);
 
         L.DomEvent.on(button, 'click', function () {
-            button.style.transition = 'transform 0.35s ease';
-            button.style.transform = 'rotate(-360deg)';
+            iconSpan.style.transition = 'transform 0.35s ease';
+            iconSpan.style.transform = 'rotate(-360deg)';
             setTimeout(() => {
-                button.style.transition = 'all 0.2s ease';
-                button.style.transform = 'rotate(0deg)';
+                iconSpan.style.transition = 'none';
+                iconSpan.style.transform = 'rotate(0deg)';
             }, 350);
 
             map.setBearing(0);
